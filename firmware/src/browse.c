@@ -25,7 +25,8 @@ static const char *const PRESET_CAT[NENGINES] = {
     [ENGI_SEM] = "RPSBPLPK",                            /* SEM: BRASS PAD STRING BASS PAD LEAD PAD KEYS */
     [ENGI_HADES] = "BBBBBBUL",                          /* HADES: basses, DARK PLK, RAW LEAD */
     [ENGI_MOOG] = "BBLLRPWULBPL",                       /* MOOG */
-    [ENGI_VOICE] = "PPFPFFLBLP",                        /* VOICE: GR!MM's choirs, whispers, a lead, a bass */
+    [ENGI_VOICE] = "PPFPFFLBLP",
+    [ENGI_KEYS] = "KRBBLEFUGPPB",                       /* KEYS */                        /* VOICE: GR!MM's choirs, whispers, a lead, a bass */
     [ENGI_PULSAR] = "DDDDDDDDDDDDDD",                           /* PULSAR: kits */
 #if MELODEE_LEGACY_EXTRAS                                /* (retired: PHASE VOICE NOISE) */
     [2] = "RGSLEU",                                     /* PHASE: BRASS ORGAN STRING RESO BELL WIRE */
@@ -215,7 +216,32 @@ static void recent_push(uint32_t src, uint32_t k)
  * one of its own sound. The category is kept in a byte no engine uses (lcat: CAT_*, 0 none; earlier firmware ignores
  * it and keeps showing ALL / FAV as favorites.filter says, as do the editor and backups); RECENT is not kept */
 #define list_lcat (favorites.factory[15][29])
-enum { LM_ALL, LM_FAV, LM_RECENT, LM_CAT };
+enum { LM_LIB, LM_ALL, LM_FAV, LM_RECENT, LM_CAT };   /* fork: LM_LIB, the LIBRARY, first */
+/* fork: the LIBRARY, Libeccio's curated sounds from every engine, eight of each kind in this order (the browser's
+ * first LIST, and what a MIDI program change 0..63 loads: lib_pc_poll) */
+#define LIB_CATS 8u
+static const char *const LIB_CAT_NAME[LIB_CATS] = {"Choir", "Bass", "Keys", "Pads", "Leads", "Plucks", "Drums", "FX"};
+static const uint8_t LIBRARY[][2] = {
+    /* CHOIR */  {ENGI_VOICE, 0}, {ENGI_VOICE, 9}, {ENGI_VOICE, 1}, {ENGI_PROPHET, 13}, {ENGI_PROPHET, 47},
+                 {ENGI_PROPHET, 70}, {ENGI_CZ, 38}, {ENGI_VOICE, 2},
+    /* BASS */   {ENGI_HADES, 0}, {ENGI_MOOG, 0}, {ENGI_KEYS, 2}, {ENGI_HADES, 4}, {ENGI_MOOG, 1}, {ENGI_PROPHET, 52},
+                 {ENGI_KEYS, 3}, {ENGI_FM6, 10},
+    /* KEYS */   {ENGI_KEYS, 0}, {ENGI_FM6, 0}, {ENGI_PROPHET, 62}, {ENGI_CZ, 28}, {ENGI_KEYS, 8}, {ENGI_PROPHET, 11},
+                 {ENGI_SEM, 7}, {ENGI_FM6, 14},
+    /* PADS */   {ENGI_SEM, 1}, {ENGI_KEYS, 9}, {ENGI_MOOG, 5}, {ENGI_PROPHET, 54}, {ENGI_SEM, 4}, {ENGI_KEYS, 10},
+                 {ENGI_FM6, 16}, {ENGI_PROPHET, 61},
+    /* LEADS */  {ENGI_MOOG, 2}, {ENGI_KEYS, 4}, {ENGI_SEM, 5}, {ENGI_MOOG, 8}, {ENGI_VOICE, 6}, {ENGI_PROPHET, 88},
+                 {3, 8}, {ENGI_HADES, 7},
+    /* PLUCKS */ {ENGI_KEYS, 7}, {ENGI_MOOG, 7}, {ENGI_HADES, 6}, {ENGI_PROPHET, 133}, {ENGI_FM6, 7}, {ENGI_KEYS, 5},
+                 {ENGI_FM6, 11}, {3, 25},
+    /* DRUMS */  {ENGI_PULSAR, 0}, {ENGI_PULSAR, 10}, {ENGI_PULSAR, 3}, {ENGI_PULSAR, 8}, {ENGI_PULSAR, 12},
+                 {ENGI_DRUM, 0}, {ENGI_DRUM, 1}, {ENGI_PULSAR, 11},
+    /* FX */     {ENGI_KEYS, 11}, {ENGI_KEYS, 6}, {ENGI_VOICE, 8}, {ENGI_VOICE, 5}, {ENGI_PULSAR, 4}, {ENGI_PULSAR, 5},
+                 {3, 29}, {ENGI_MOOG, 3},
+};
+#define LIB_N NELEM(LIBRARY)
+_Static_assert(LIB_N == 8u * LIB_CATS, "the LIBRARY: eight of each kind");
+static uint8_t list_all_on;                                /* ALL picked since power-on (else the LIBRARY first) */
 #define LM_N (LM_CAT + NELEM(CAT_ORDER))
 static uint8_t list_recent;
 static uint8_t list_trk[NTRK];                             /* each track's LIST + 1, 0 none */
@@ -234,7 +260,7 @@ static uint32_t list_saved(void)                            /* the last LIST pic
         return LM_FAV;
     if (list_recent)
         return LM_RECENT;
-    return list_lcat ? list_cat(list_lcat) : LM_ALL;
+    return list_lcat ? list_cat(list_lcat) : list_all_on || LIBECCIO_MELODEE_DEFAULTS ? LM_ALL : LM_LIB;
 }
 static uint32_t trk_list(uint32_t t)                        /* the LIST track t browses */
 {
@@ -258,6 +284,7 @@ static void list_set(uint32_t m)                            /* the selected trac
     list_trk[song.sel % NTRK] = (uint8_t)(m + 1u);
     favorites.filter = m == LM_FAV;
     list_recent = m == LM_RECENT;
+    list_all_on = m == LM_ALL;
     list_lcat = (uint8_t)(m >= LM_CAT && m < LM_N ? CAT_ORDER[m - LM_CAT] : 0u);
     brw.on = 0;
 }
@@ -279,7 +306,19 @@ static uint32_t list_scan(uint32_t m, uint32_t ws, uint32_t wk, uint32_t n, uint
     uint32_t seg, src, k, i, c = 0, pos = 0xFFFFFFFFu;
     *as = USER_GENERAL;
     *ak = UP_SLOTS;
-    if (m == LM_RECENT) {
+    if (m == LM_LIB) {                                      /* fork: the LIBRARY, in its order */
+        for (i = 0; i < LIB_N; i++) {
+            src = LIBRARY[i][0];
+            k = LIBRARY[i][1];
+            if (!entry_ok(src, k))
+                continue;
+            if (src == ws && k == wk && pos == 0xFFFFFFFFu)
+                pos = c;
+            if (c == n)
+                *as = src, *ak = k;
+            c++;
+        }
+    } else if (m == LM_RECENT) {
         for (i = 0; i < recent_n; i++) {
             src = recent[i] >> 16;
             k = recent[i] & 0xFFFFu;
@@ -376,9 +415,36 @@ static void browse_commit(void)                             /* load the pending 
         preset_go(n);
     ui.force = 1;
 }
+/* fork: MIDI program change n (0..63) loads LIBRARY sound n into the track its channel plays (the K.O. II's or the
+ * KeyStep's program buttons change sounds); others are ignored */
+static void lib_pc_poll(void)
+{
+    uint32_t k;
+    for (k = 0; k < NPART; k++) {
+        uint32_t r = lib_pc_req[k], e, p;
+        if (!r)
+            continue;
+        lib_pc_req[k] = 0;
+        if (r - 1u >= LIB_N || k >= trk_n())
+            continue;
+        e = LIBRARY[r - 1u][0];
+        p = LIBRARY[r - 1u][1];
+        if (k == song.sel) {
+            browse_commit();
+            if (e != TSEL->eng_req)
+                set_engine(e);
+            apply_preset(p);
+            recent_loaded();
+            ui.force = 1;
+        } else {
+            engine_load_of(&trk[k], e, p);
+        }
+    }
+}
 #define BROWSE_REST_MS 120u
 static void browse_poll(void)
 {
+    lib_pc_poll();
     if (brw.on && fm1_ms - brw.t >= BROWSE_REST_MS)
         browse_commit();
 }

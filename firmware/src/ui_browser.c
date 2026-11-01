@@ -19,7 +19,7 @@ static const char *const BR_CAT[CAT_N] = {"-", "Bass", "Lead", "Pad", "Pluck", "
                                           "Organ", "Strings", "Brass", "Wind", "Bells"};
 static const char *browser_list_name(uint32_t m)
 {
-    return m == LM_ALL ? "All" : m == LM_FAV ? "Faves" : m == LM_RECENT ? "Recent" :
+    return m == LM_LIB ? "Library" : m == LM_ALL ? "All" : m == LM_FAV ? "Faves" : m == LM_RECENT ? "Recent" :
            BR_CAT[m - LM_CAT < NELEM(CAT_ORDER) ? CAT_ORDER[m - LM_CAT] : CAT_OTHER];
 }
 static int browser_shown_fav(void)                      /* the sound shown is a favourite */
@@ -48,7 +48,10 @@ static void browser_top(uint32_t cur, uint32_t total)
     cv_begin(240, BR_TOP_H, T_BG);
     cv_rrect(4, cy - 11, 22, 22, 6, T_THEME, T_BG);
     cv_text_c(15, ty_y(cy, lf), lf, d, T_INK, T_THEME);
-    x = cv_text_on(34, ty_y(cy, tf), tf, browser_list_name(list_mode()), T_THEME, T_BG) + 10;
+    if (list_mode() == LM_LIB && cur < total)               /* fork: the LIBRARY: the kind of sound it is at */
+        x = cv_text_on(34, ty_y(cy, tf), tf, LIB_CAT_NAME[(cur / 8u) % LIB_CATS], T_THEME, T_BG) + 10;
+    else
+        x = cv_text_on(34, ty_y(cy, tf), tf, browser_list_name(list_mode()), T_THEME, T_BG) + 10;
     if (ui.msg_t) {
         cv_free_text(x, ty_y(cy, lf), lf, ui.msg, T_ACCENT, T_BG, 236 - x);
     } else if (total) {

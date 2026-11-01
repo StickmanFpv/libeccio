@@ -1029,6 +1029,7 @@ static void apply_preset_to(track_t *t, uint32_t pi)
     pulsar_preset_loaded(t, pi);                      /* fork: PULSAR's SIZE */
     moog_preset_loaded(t, pi);                        /* fork: MOOG's contour */
     voice_preset_loaded(t, pi);                       /* fork: VOICE's movement */
+    keys_preset_loaded(t, pi);                        /* fork: KEYS's EG into the ADSR */
     load_end(t);
 }
 

@@ -1516,6 +1516,7 @@ static int test_browser(void)
                  str_eq(browser_list_name(list_mode()), "Other"));
     for (i = 0; i < LM_N; i++)
         turn(EN_K1, -1);
+    turn(EN_K1, 1);                                     /* (fork: LIBRARY first, then ALL FAV RECENT) */
     turn(EN_K1, 1);
     turn(EN_K1, 1);
     turn(EN_K1, 1);
@@ -4987,6 +4988,63 @@ static int test_libeccio_home(void)
     return bad;
 }
 
+/* fork: the LIBRARY: eight of each kind, every entry a factory sound of a shown engine; LIST's first; a MIDI program
+ * change loads entry n into its channel's track */
+static int test_library(void)
+{
+    int bad = 0, ok = 1;
+    uint32_t i, total, src, k;
+    ui_power_on();
+    for (i = 0; i < LIB_N; i++)
+        ok &= entry_ok(LIBRARY[i][0], LIBRARY[i][1]);
+    list_set(LM_LIB);
+    list_scan(LM_LIB, 0xFFFFFFFFu, 0, 9, &src, &k, &total);
+    bad += check("LIBRARY: 64 sounds, all there; entry 9 the second bass (MOOG MINI BASS)",
+                 ok && total == 64u && src == ENGI_MOOG && k == 0u && str_eq(browser_list_name(LM_LIB), "Library"));
+    lib_pc_req[song.sel] = 1u + 16u;                    /* program 16: the first of KEYS */
+    frame();
+    bad += check("  program change 16 on the selected track: KEYS's KEYS", TSEL->eng_req == ENGI_KEYS && TSEL->preset == 0u);
+    lib_pc_req[song.sel] = 1u + 100u;                   /* past the LIBRARY: nothing */
+    frame();
+    bad += check("  program change past it: ignored", TSEL->eng_req == ENGI_KEYS && !lib_pc_req[song.sel]);
+    list_set(LM_ALL);
+    ui_power_on();
+    return bad;
+}
+
+/* fork: PATTERN's sheet: Shift right / left (wrapping), Trim start, Trim end, Add step */
+static int test_pattern_shape(void)
+{
+    int bad = 0;
+    static const uint8_t C4 = 60, E4 = 64, G4 = 67;
+    ui_power_on();
+    stop_transport();
+    track_select(0);
+    seq_clear_now(CF_CLEAR_SEQ, song.sel);
+    TSEL->p[P_SLEN] = 8;
+    put_step(TSEL, 0, 1, &C4, ST_NOTE, 0);
+    put_step(TSEL, 3, 1, &E4, ST_NOTE, 0);
+    put_step(TSEL, 7, 1, &G4, ST_NOTE, 0);
+    pt_shift(1);
+    bad += check("Shift right: every note a step later, the last round to the start",
+                 TSEL->step[1].note[0] == C4 && TSEL->step[4].note[0] == E4 && TSEL->step[0].note[0] == G4 &&
+                 step_on(&TSEL->step[0]) && !step_on(&TSEL->step[7]));
+    pt_shift(-1);
+    bad += check("  Shift left: back where they were", TSEL->step[0].note[0] == C4 && TSEL->step[3].note[0] == E4 &&
+                 TSEL->step[7].note[0] == G4 && !step_on(&TSEL->step[1]));
+    pt_trim_start();
+    bad += check("  Trim start: the first step gone, the rest a step earlier, 7 steps",
+                 TSEL->p[P_SLEN] == 7 && TSEL->step[2].note[0] == E4 && TSEL->step[6].note[0] == G4 &&
+                 !step_on(&TSEL->step[0]));
+    pt_trim_end();
+    pt_add_step();
+    pt_add_step();
+    bad += check("  Trim end, Add step twice: 8 steps", TSEL->p[P_SLEN] == 8);
+    seq_clear_now(CF_CLEAR_SEQ, song.sel);
+    ui_power_on();
+    return bad;
+}
+
 /* Stage's knobs after DRUM SOUND (the page HOME keeps): Stage's cards alone, nothing sent while they rest (last in
  * main: its frames move the clock the breathing checks read) */
 static int test_stage_knobs_after_drum(void)
@@ -5249,7 +5307,7 @@ static int test_prophet_pages(void)
     ui_power_on();set_engine_of(TSEL,ENGI_PROPHET);int bad=0,visible=0;
     bad+=check("selecting Prophet starts on its first factory program",!TSEL->user&&TSEL->preset==1u&&!memcmp(p5_patch_of(TSEL),p5_fac(0),sizeof(p5_patch_t)));
     /* fork: its own engines' presets lead, then the Prophet's 201 */
-    uint32_t fork=ENGINES[ENGI_MOOG]->npresets+ENGINES[ENGI_SEM]->npresets+ENGINES[ENGI_HADES]->npresets+ENGINES[ENGI_VOICE]->npresets+ENGINES[ENGI_PULSAR]->npresets;
+    uint32_t fork=ENGINES[ENGI_MOOG]->npresets+ENGINES[ENGI_SEM]->npresets+ENGINES[ENGI_HADES]->npresets+ENGINES[ENGI_VOICE]->npresets+ENGINES[ENGI_PULSAR]->npresets+ENGINES[ENGI_KEYS]->npresets;
     uint32_t count,slot,source=preset_all_at(fork+200u,&slot);
     bad+=check("all 201 Prophet factory entries follow the fork's engines in the browser",preset_all_pos(&count)==fork+1u&&ENGINES[ENGI_PROPHET]->npresets==201u&&source==ENGI_PROPHET&&slot==200u);
     int factory=ENGINES[ENGI_PROPHET]->npresets==P5_FACTORY_N+1u;
@@ -5880,6 +5938,8 @@ int main(void)
     bad += test_piano_roll();
     bad += test_fm6_charts();
     bad += test_libeccio_home();
+    bad += test_library();
+    bad += test_pattern_shape();
     bad += test_stage_knobs_after_drum();
 
     if (getenv("UI_SCREEN_DIR")) chain_screens(getenv("UI_SCREEN_DIR"));

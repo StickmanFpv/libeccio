@@ -76,13 +76,14 @@ _Static_assert(NSTEP <= 128u && NTRK * NPAT <= 64u, "recorded-note identifiers")
 #define ENGI_MOOG 24u            /* fork: MOOG (eng_moog.c, DSP from FMini-1) */
 #define ENGI_PULSAR 25u          /* fork: PULSAR (eng_pulsar.c) */
 #define ENGI_VOICE 26u           /* fork: VOICE, GR!MM's (eng_voice.c; Melodee's retired VOICE stays 5) */
-#define NENGINES 27               /* append engines without reusing preset namespaces */
+#define ENGI_KEYS 27u            /* fork: KEYS, after the Volca Keys (eng_keys.c) */
+#define NENGINES 28               /* append engines without reusing preset namespaces */
 #define USER_NATIVE_FM 17u
 #define USER_NATIVE_CZ 18u
 #define USER_NONE 65535u
 #define ENGI_ANALOG 0u           /* retired in 1.2: never selectable (eng_ok), its stored sounds play silent */
 #define ENGI_DIGITAL 1u          /* retired: never selectable (eng_ok), its stored sounds play silent */
-#define NENG_SHOWN (11u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
+#define NENG_SHOWN (12u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
                                                 * layer, the editor, in the display order of engines.c ENGINE_ORDER */
 #define ENGI_SLICE 13u           /* reserved without MELODEE_SLICE: never selectable (eng_ok) */
 #ifdef SMP_USER_SLOTS
@@ -543,6 +544,7 @@ static track_t trk[NTRK];        /* the instrument: four parts, then the MIDI-on
  * them in each track's P_SLOTCH as 100 + channel (an old project's inert value there reads as none) */
 #define P_SLOTCH P_RESERVED48
 static uint8_t slot_ch[NTRK];
+static volatile uint8_t lib_pc_req[NTRK];   /* fork: a MIDI program change for track k: + 1 (browse.c lib_pc_poll) */
 static volatile uint8_t slot_act[NTRK];   /* MIDI seen on the slot's channel lately: the UI's blink (counts down) */
 static int slots_on(void) { for (uint32_t k = 0; k < NPART; k++) if (slot_ch[k]) return 1; return 0; }
 static voice_t part_voice[NPART][NVOICE];

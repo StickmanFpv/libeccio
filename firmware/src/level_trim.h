@@ -13,6 +13,7 @@ static const uint16_t LVT_HADES[9] = {4220, 6815, 4859, 3722, 2136, 7817, 2886, 
 static const uint16_t LVT_MOOG[13] = {6711, 5641, 7863, 11483, 3062, 3027, 5000, 5599, 6149, 6433, 2735, 6435, 6289};   /* the last: a user sound */
 static const uint16_t LVT_PULSAR[15] = {2204, 2054, 2068, 3450, 1825, 1908, 1956, 1872, 2207, 5136, 1856, 1813, 4959, 2689, 2061};   /* the last: a user sound */
 static const uint16_t LVT_VOICE[11] = {1852, 1628, 2896, 1533, 3066, 3331, 2843, 3784, 2233, 1664, 2520};   /* the last: a user sound */
+static const uint16_t LVT_KEYS[13] = {2737, 1954, 13690, 7613, 2662, 2773, 8411, 3607, 1698, 1808, 1779, 3343, 3024};   /* the last: a user sound */
 /* engine e's trim for factory sound p (p >= its count, or a user sound: the median) */
 static inline __attribute__((always_inline)) uint16_t level_trim_of(uint32_t e, uint32_t p, int user)
 {
@@ -27,6 +28,7 @@ static inline __attribute__((always_inline)) uint16_t level_trim_of(uint32_t e, 
     case 24u: return LVT_MOOG[user || p >= 12u ? 12u : p];
     case 25u: return LVT_PULSAR[user || p >= 14u ? 14u : p];
     case 26u: return LVT_VOICE[user || p >= 10u ? 10u : p];
+    case 27u: return LVT_KEYS[user || p >= 12u ? 12u : p];
     default: return 4096u;
     }
 }

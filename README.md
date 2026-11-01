@@ -15,6 +15,7 @@ test suite; CPU load on the FM-1 is not measured yet. Keep a backup and the offi
 
 | Engine | Sound | From |
 |---|---|---|
+| **KEYS** | After the Volca Keys: three saws a note in the Volca's voicings (POLY, UNI, OCT, FIFTH, U.RING, P.RING), a resonant low-pass that sings at the top of PEAK, the envelope on one knob (EG: pluck, keys, organ, pad, swell), an LFO on one knob (left vibrato, right wobble); CUT, PEAK, EG, VOICE on the main knobs | new (original DSP) |
 | **MOOG** | Minimoog-style: the transistor-ladder filter and its contour (FILTER: CUT EMPH CNTR DRIVE; CONTOUR: F.ATK F.DEC F.SUS KBD), and the oscillators on four knobs (OSC: WAVE, OSCS 1..3, DTUNE, OCTS: unison, sub, octaves, fifths, bass 16'/8', one-finger chords) | DSP from [FMini-1](https://github.com/ruppert/fmini-1) |
 | **SEM** | Oberheim SEM-style: two oscillators into a state-variable filter whose STATE morphs LP → notch → HP | [Caravel](https://github.com/bonszaimusic/caravel) |
 | **HADES** | Dark basses and subs: saw / pulse with two divider sub-octaves, a three-pole filter, BODY and DRIVE | Caravel |
@@ -23,6 +24,14 @@ test suite; CPU load on the FM-1 is not measured yet. Keep a backup and the offi
 
 They come first in the sound browser; Melodee's PROPHET, FM6, CZ-1, SID and DRUM follow. The four tracks start as MOOG,
 SEM, HADES and PULSAR.
+
+**Library.** The sound browser opens on the LIBRARY: 64 curated sounds from every engine, eight of each kind (Choir,
+Bass, Keys, Pads, Leads, Plucks, Drums, FX), the kind shown at the top as you turn. A MIDI program change 0..63 on a
+track's channel loads that LIBRARY sound into it (the K.O. II's or the KeyStep's program buttons). KNOB 1 still
+steps to ALL, favourites, RECENT and the categories.
+
+**Pattern shape.** On the PATTERN page, OCT+ held opens its sheet: Shift (KNOB 1 moves every note a step later or
+earlier, the end wrapping round to the start), Trim start, Trim end and Add step.
 
 **Home screen.** The sound you are editing on top (its voice mode, the keys' octave, EDIT or its MIDI channel), the
 four knobs always shown as rings of dots, and under them the MIDI channels in use, each lit as the KO II plays it.

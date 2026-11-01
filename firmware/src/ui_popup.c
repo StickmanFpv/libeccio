@@ -185,7 +185,58 @@ static const sheet_row_t SHEET_SONG[] = {
 static void nt_quantize_v(char *b){str_cpy(b,ui.note_grid==2u?"0.25 step":ui.note_grid==1u?"0.5 step":"1 step",16);}
 static void nt_quantize_grid(int32_t s){ui.note_grid=(uint8_t)clamp((int32_t)ui.note_grid+s,0,2);ui.force=1;}
 static void nt_quantize(void){ui.note_copy=ui.note_move=0;note_quantize(RECORD_UNIT>>ui.note_grid);ui.force=1;}
-static const sheet_row_t SHEET_PATTERN[] = {{"Quantize",nt_quantize_v,nt_quantize_grid,nt_quantize,0}, {"Clear pattern", 0, 0, 0, CF_CLEAR_SEQ}, {"Clear motion", 0, 0, 0, CF_CLEAR_MOTION}};
+/* fork: the pattern's shape. SHIFT: every note one step later (KNOB 1 right, OCT+) or earlier (KNOB 1 left), the end
+ * wrapping round to the start (a whole-pattern move: note_transform, undoable as a move). TRIM START: the first step's
+ * notes gone, the rest a step earlier, a step shorter; TRIM END: a step shorter; ADD STEP: a step longer, empty */
+static void pt_shift(int32_t s)
+{
+    uint32_t selected = bulk.on, len = step_pattern_len(TSEL);
+    if (!s)
+        return;
+    if (!selected) { bulk.on = 1; bulk.anchor = 0; bulk.end = (uint16_t)(len - 1u); }
+    note_transform(s > 0 ? 1 : -1, RECORD_UNIT, 0);
+    if (!selected) bulk.on = 0;
+    ui.note_move = ui.note_copy = 0;
+    ui_message(s > 0 ? "SHIFTED RIGHT" : "SHIFTED LEFT");
+    ui.force = 1;
+}
+static void pt_shift_v(char *b) { str_cpy(b, "KNOB 1", 8); }
+static void pt_shift_right(void) { pt_shift(1); }
+static void pt_len_v(char *b)
+{
+    fmt_int(b, (int32_t)step_pattern_len(TSEL));
+    str_cpy(b + str_len(b), " steps", 8);
+}
+static int pt_len(int32_t d)                            /* LEN by d: 1 done (else its message) */
+{
+    int32_t len = clamp((int32_t)TSEL->p[P_SLEN] + d, TP[P_SLEN].min, TP[P_SLEN].max);
+    if (song.playing || chain_busy()) { ui_message("STOP TO EDIT"); return 0; }
+    if (len == TSEL->p[P_SLEN]) { ui_message(d < 0 ? "ONE STEP LEFT" : "PATTERN FULL"); return 0; }
+    TSEL->p[P_SLEN] = (int16_t)len;
+    ui.force = 1;
+    return 1;
+}
+static void pt_trim_end(void) { if (pt_len(-1)) ui_message("TRIMMED END"); }
+static void pt_add_step(void) { if (pt_len(1)) ui_message("STEP ADDED"); }
+static void pt_trim_start(void)
+{
+    uint32_t before = steps_hash(TSEL), empty = 1, i;
+    if (song.playing || chain_busy()) { ui_message("STOP TO EDIT"); return; }
+    if (TSEL->p[P_SLEN] <= TP[P_SLEN].min) { ui_message("ONE STEP LEFT"); return; }
+    for (i = 0; i < step_pattern_len(TSEL); i++)
+        empty &= !step_on(&TSEL->step[i]);
+    if (!empty) {
+        pt_shift(-1);                                   /* the first step's notes round to the end .. */
+        if (steps_hash(TSEL) == before)                 /* (it could not move them: its message stays) */
+            return;
+    }
+    TSEL->p[P_SLEN]--;                                  /* .. and gone with it */
+    ui_message("TRIMMED START");
+}
+static const sheet_row_t SHEET_PATTERN[] = {{"Quantize",nt_quantize_v,nt_quantize_grid,nt_quantize,0},
+    {"Shift", pt_shift_v, pt_shift, pt_shift_right, 0}, {"Trim start", pt_len_v, 0, pt_trim_start, 0},
+    {"Trim end", pt_len_v, 0, pt_trim_end, 0}, {"Add step", pt_len_v, 0, pt_add_step, 0},
+    {"Clear pattern", 0, 0, 0, CF_CLEAR_SEQ}, {"Clear motion", 0, 0, 0, CF_CLEAR_MOTION}};
 /* SHARED's (its rack, its slots): the routing (one chain, or each slot its own send from every track), clearing them */
 static void sh_route_v(char *b) { str_cpy(b, song.g[G_FXMODE] ? "Split" : "Chain", 8); }
 static void sh_route_turn(int32_t s) { song.g[G_FXMODE] = (int16_t)(s > 0); ui.force = 1; }

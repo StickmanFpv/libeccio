@@ -145,6 +145,7 @@ static void host_preset_values(track_t *t, uint32_t e, uint32_t pi, const preset
     fm6_track_loaded(t);                          /* FM6: the preset's patch (ui.c apply_preset_to) */
     moog_preset_loaded(t, pi);                    /* fork: MOOG's contour (ui.c apply_preset_to) */
     voice_preset_loaded(t, pi);                   /* fork: VOICE's movement */
+    keys_preset_loaded(t, pi);
 }
 static void host_preset_req(track_t *t, uint32_t e, uint32_t pi)
 {
@@ -884,6 +885,7 @@ int main(int argc, char **argv)
         inst.p[P_SUS] = p->env[2]; inst.p[P_REL] = p->env[3]; inst.p[P_ED_FLT] = p->fenv;
         moog_preset_loaded(&inst, preset % ENGINES[eng]->npresets);   /* fork: MOOG's contour */
         voice_preset_loaded(&inst, preset % ENGINES[eng]->npresets);
+        keys_preset_loaded(&inst, preset % ENGINES[eng]->npresets);
     }
     fm6_track_loaded(&inst);                            /* FM6: the preset's patch */
     inst.p[P_VOICE] = (int16_t)mono;

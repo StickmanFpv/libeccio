@@ -377,4 +377,6 @@ static void __attribute__((noinline)) midi_event(uint32_t st, uint32_t ch, uint3
         midi_control(ch, d1, d2);
     } else if (st == 0xD0u && t)
         mod_midi(t, st, d1, d2);
+    else if (st == 0xC0u && t && !midi_track_only(t))   /* fork: a program change: a LIBRARY sound (UI loop) */
+        lib_pc_req[trk_index(t) % NTRK] = (uint8_t)(d1 + 1u);
 }
