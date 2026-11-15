@@ -1154,6 +1154,14 @@ static void edit_param(uint32_t slot, int32_t steps)
     } else {
         v = d->fmt != F_ENUM && sweep_param(d) && d->max - d->min > 24 ? accel_sweep(EN_K1 + slot, steps)
                                                                         : accel(EN_K1 + slot, steps, desc_range(d));
+#if !LIBECCIO_MELODEE_DEFAULTS
+        /* fork: a little turn, a lot (the feel of a soft synth's knobs): the whole range in about 24 detents, one turn,
+         * the same speed however fast; the engines and the macros glide between the steps. KNOB ACCEL OFF (the
+         * menu) and MIDI-driven knobs: one step a detent, for fine placing */
+        if (d->fmt != F_ENUM && d->max - d->min > 24 && !(PREF_BITS & PREF_ACCEL_OFF) &&
+            !(midi_panel_mask & (1u << ((EN_K1 + slot) % NE))))
+            v = steps * ((d->max - d->min + 12) / 24);
+#endif
         v = fx_names(d) ? fx_step(d, *vp, v) : enum_step(d, *vp, clamp(*vp + v, d->min, d->max));
     }
     if (pg->scope == SC_TRACK && pg->graph == GR_FXRACK && slot == 0u && *vp != v && fx_is_midi(v)) {
@@ -1986,6 +1994,9 @@ static void select_turn(uint32_t hs, int32_t s)
         param_format(&GP[G_SWING], song.g[G_SWING], v, &unit);
         str_cpy(v + str_len(v), unit, 4);
         ui_say("SWING ", v);
+        return;
+    case HS_SOUND:                                      /* fork: the LIBRARY, the sound changing as it turns */
+        lib_home_turn(s);
         return;
     case HS_PATTERN: {
         uint32_t from = t->pattern_next < NPAT ? t->pattern_next : t->pattern;

@@ -683,6 +683,8 @@ static void project_capture(project_t *p)
             const track_t *t = &trk[src];
             for (uint32_t j = 0; j < P_COUNT; j++) p->t[i].p[j] = motion_base_value(t, j);
             p->t[i].p[P_SLOTCH] = src < NPART && slot_ch[src] ? (int16_t)(100 + slot_ch[src]) : 0;   /* fork */
+            for (uint32_t j = 0; j < 4u; j++)               /* fork: the macros, as 200 + value */
+                p->t[i].p[P_MACRO0 + j] = (int16_t)(200 + clamp(trk[src % NTRK].p[P_MACRO0 + j], -64, 63));
             p->t[i].engine = t->eng_req;
             p->t[i].mpc_octave = t->mpc_octave;
             p->t[i].preset = t->preset;
@@ -940,7 +942,10 @@ static int project_restore_runtime(const project_t *input)
         t->user = 0; t->user_native=0;                                    /* (no user preset slot is saved) */
         for (i = 0; i < P_COUNT; i++) {                 /* every value back inside its range */
             const param_desc_t *d = param_desc_of(e, i);
-            t->p[i] = param_reserved(i) ? 0 : eng_extra_retired(e) && i >= P_E0 ? s->p[i] : (int16_t)clamp(s->p[i], d->min, d->max);
+            t->p[i] = macro_id(i) ? (int16_t)(s->p[i] >= 200 - 64 && s->p[i] <= 200 + 63 ? s->p[i] - 200 : 0) :   /* fork: the
+                                                                    * macros, kept as 200 + value (an older song's
+                                                                    * retired effect data there: 0) */
+                      param_reserved(i) ? 0 : eng_extra_retired(e) && i >= P_E0 ? s->p[i] : (int16_t)clamp(s->p[i], d->min, d->max);
         }
         slot_ch[k] = (uint8_t)(k < NPART && s->p[P_SLOTCH] >= 101 && s->p[P_SLOTCH] <= 116 ? s->p[P_SLOTCH] - 100 : 0);
         track_fx_normalize(t->p);

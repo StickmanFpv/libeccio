@@ -61,6 +61,7 @@ static const uint8_t *cz_fac(uint32_t k)
 }
 #include "../firmware/src/params.c"
 #include "../firmware/src/mod.c"
+#include "../firmware/src/macros.c"
 #include "../firmware/src/voice.c"
 #include "../firmware/src/mix.c"
 static void fm1_delay_ms(uint32_t ms) { (void)ms; }
@@ -908,6 +909,11 @@ int main(int argc, char **argv)
             if (*s == ',')
                 s++;
         }
+    }
+    if (getenv("MACRO")) {                              /* fork: MACRO=tone,bite,shape,space (-64..63) */
+        int m4[4] = {0, 0, 0, 0};
+        sscanf(getenv("MACRO"), "%d,%d,%d,%d", &m4[0], &m4[1], &m4[2], &m4[3]);
+        for (int k = 0; k < 4; k++) inst.p[P_MACRO0 + k] = (int16_t)m4[k];
     }
     if (getenv("MFX")) {                                /* fork: MFX=type,mix,rate,char,send: the shared rack's slot 1 */
         int ty = 0, mx = 0, ra = 0, ch = 0, se = 0;

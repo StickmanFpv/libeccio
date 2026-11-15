@@ -73,8 +73,8 @@ static struct {                  /* the part in mix_part (one at a time) */
     int32_t ldep;                /* DEPTH: the track LFO's gain (Q15; 32767 = none, track_render leaves it alone) */
     uint8_t vsrc[NMSLOT], vdst[NMSLOT];
     int8_t vamt[NMSLOT];
-    uint8_t kid[NMSLOT];         /* per-block: the parameter, its stored value */
-    int16_t keep[NMSLOT];
+    uint8_t kid[NMSLOT + 8u];    /* per-block: the parameter, its stored value (fork: + the macros' 8: macros.c) */
+    int16_t keep[NMSLOT + 8u];
 } mod;
 
 static uint32_t mod_seed = 0x2545F491u;

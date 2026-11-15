@@ -33,9 +33,13 @@ steps to ALL, favourites, RECENT and the categories.
 **Pattern shape.** On the PATTERN page, OCT+ held opens its sheet: Shift (KNOB 1 moves every note a step later or
 earlier, the end wrapping round to the start), Trim start, Trim end and Add step.
 
-**Home screen.** The sound you are editing on top (its voice mode, the keys' octave, EDIT or its MIDI channel), the
-four knobs always shown as rings of dots, and under them the MIDI channels in use, each lit as the KO II plays it.
-Melodee's track rows give way to it (the sequencer pages are all still there).
+**Home screen: four parts, four macros.** The part you are playing on top: its number and colour, its sound, the
+kind of sound and its engine, and EDIT or its MIDI channel. ALGORITHM picks the part (1..4); **SELECT turns the
+Library**, the sound changing as the knob rests, no confirming. The four knobs are the **macros**, the same four on
+every sound, each moving several things at once: **TONE** (the filter), **BITE** (resonance and drive), **SHAPE**
+(short pluck .. long swell: the envelope, PULSAR's decays) and **SPACE** (the reverb send, a longer release). They
+start at 0 (the sound as made) on every new sound, never change the sound itself, and glide. Under them the MIDI
+channels in use, each lit as the KO II plays it. (MENU > HOME SELECT gives SELECT back to the tempo or anything else.)
 
 **MASSIVE reverb.** A huge modulated reverb in the shared FX rack (FX > SHARED: pick Massive in a slot, then raise
 each track's SEND). MIX, SIZE (about a second to about a minute, nearly endless at the top), MODE and TONE:
@@ -49,10 +53,10 @@ already sending to it.
 measured on the host (tools/measure_levels.py, tools/gen_level_trim.py: level_trim.h), at most 12 dB either way and
 never into clipping. Switching sounds or channels no longer jumps in volume; the kits sit 2 dB above the synths.
 
-**Knobs.** On the main page MOOG, SEM and HADES put cutoff, resonance, envelope amount and release on the four knobs
-(VOICE: VOWEL, SHIFT, BUZZ, BREATH; PULSAR: DRIVE, SNAP, SHAOS and SIZE: muffled to thunder). The filter knobs turn like a Minimoog's dial: a slow turn is one step a detent, a
-quick turn speeds up from its second detent (up to x12), so one quick turn sweeps the whole range, and the engines
-glide between the steps.
+**Knobs.** A little turn, a lot: every knob crosses its whole range in about 24 detents (one turn), at the same
+speed however fast it turns, and the engines glide between the steps. MENU > KNOB ACCEL OFF: one step a detent, for
+fine placing. Each engine's own parameters (cutoff, resonance, KEYS's EG and voicing, VOICE's vowel, ...) stay on
+its EDIT pages.
 
 **MIDI slots.** The selected track is the sound you are working on. Hold **SCL** and:
 

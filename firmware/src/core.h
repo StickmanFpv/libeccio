@@ -543,6 +543,8 @@ static track_t trk[NTRK];        /* the instrument: four parts, then the MIDI-on
  * IN goes by these instead of ROUT, and channels without a slot play the selected track (the scratch). Projects keep
  * them in each track's P_SLOTCH as 100 + channel (an old project's inert value there reads as none) */
 #define P_SLOTCH P_RESERVED48
+#define P_MACRO0 P_RESERVED33      /* fork: the four macros TONE BITE SHAPE SPACE, -64..63, 0 = the sound as made (macros.c) */
+static void macro_store(track_t *t, uint32_t id, int16_t v);   /* fork: macros.c */
 static uint8_t slot_ch[NTRK];
 static volatile uint8_t lib_pc_req[NTRK];   /* fork: a MIDI program change for track k: + 1 (browse.c lib_pc_poll) */
 static volatile uint8_t slot_act[NTRK];   /* MIDI seen on the slot's channel lately: the UI's blink (counts down) */

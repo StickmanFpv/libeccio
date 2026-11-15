@@ -441,9 +441,57 @@ static void lib_pc_poll(void)
         }
     }
 }
+/* fork: SELECT on HOME (HOME SELECT: SOUND): the LIBRARY on the selected track, one sound a detent, from the one it
+ * plays (or the first); the name shows at once (ui_libeccio.c), the sound loads when the knob rests (LIB_REST_MS), so a
+ * quick turn passes sounds by without loading each */
+#define LIB_REST_MS 90u
+static struct { uint8_t on, part; uint16_t pos; uint32_t ms; } lib_home;
+static uint32_t lib_index_of(const track_t *t)            /* t's sound's place in the LIBRARY, LIB_N: not in it */
+{
+    uint32_t i;
+    for (i = 0; i < LIB_N; i++)
+        if (LIBRARY[i][0] == t->eng_req && LIBRARY[i][1] == t->preset && !t->user)
+            return i;
+    return LIB_N;
+}
+static void lib_home_turn(int32_t s)
+{
+    uint32_t from;
+    if (!s)
+        return;
+    if (lib_home.on && lib_home.part == song.sel)
+        from = lib_home.pos;
+    else {
+        from = lib_index_of(TSEL);
+        if (from == LIB_N)
+            from = s > 0 ? LIB_N - 1u : 0u;             /* (not in it: the first turn lands on its first or last) */
+    }
+    lib_home.pos = (uint16_t)(((int32_t)from + (s > 0 ? 1 : -1) + (int32_t)LIB_N) % (int32_t)LIB_N);
+    lib_home.part = (uint8_t)song.sel;
+    lib_home.on = 1;
+    lib_home.ms = fm1_ms;
+    ui.force = 1;
+}
+static int lib_home_pending(uint32_t *src, uint32_t *k)  /* a sound shown, not loaded yet (on the selected track) */
+{
+    if (!lib_home.on || lib_home.part != song.sel)
+        return 0;
+    *src = LIBRARY[lib_home.pos][0];
+    *k = LIBRARY[lib_home.pos][1];
+    return 1;
+}
+static void lib_home_poll(void)
+{
+    if (lib_home.on && fm1_ms - lib_home.ms >= LIB_REST_MS) {
+        lib_pc_req[lib_home.part % NTRK] = (uint8_t)(lib_home.pos + 1u);
+        lib_home.on = 0;
+        lib_pc_poll();
+    }
+}
 #define BROWSE_REST_MS 120u
 static void browse_poll(void)
 {
+    lib_home_poll();
     lib_pc_poll();
     if (brw.on && fm1_ms - brw.t >= BROWSE_REST_MS)
         browse_commit();

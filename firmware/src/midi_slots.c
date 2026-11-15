@@ -43,7 +43,7 @@ static void slot_copy_sound(track_t *dst, const track_t *src, int32_t trn)
     engine_load_of(dst, src->eng_req, src->preset);     /* the engine, its state, its own patch hooks */
     fm1_irq_off();
     for (i = 0; i < P_COUNT; i++)
-        if (!param_kept(i) && !param_reserved(i))
+        if ((!param_kept(i) && !param_reserved(i)) || macro_id(i))   /* (the macros travel with the sound) */
             dst->p[i] = src->p[i];
     dst->p[P_TRANS] = (int16_t)clamp(trn, TP[P_TRANS].min, TP[P_TRANS].max);
     dst->preset = src->preset;

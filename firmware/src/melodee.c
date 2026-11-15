@@ -77,6 +77,7 @@
 #include "engines.c"             /* dsp.c, the eng_*.c files, the factory patterns */
 #include "params.c"
 #include "mod.c"               /* the modulation matrix, used by voice.c and mix.c */
+#include "macros.c"            /* fork: the four macros (TONE BITE SHAPE SPACE), on top of the matrix */
 #include "voice.c"
 #include "mix.c"
 

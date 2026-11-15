@@ -344,6 +344,16 @@ static const param_desc_t *global_desc(uint32_t id)
     return &GP[id];
 }
 static uint32_t scale_count(const track_t *t);          /* seq.c */
+/* fork: the macros' four (macros.c) */
+#define MACRO_N 4u
+static const param_desc_t MACRO_D[MACRO_N] = {
+    {"TONE", F_BIPCT, -64, 63, 0, 0, 0},
+    {"BITE", F_BIPCT, -64, 63, 0, 0, 0},
+    {"SHAPE", F_BIPCT, -64, 63, 0, 0, 0},
+    {"SPACE", F_BIPCT, -64, 63, 0, 0, 0},
+};
+static int macro_id(uint32_t id) { return id >= P_MACRO0 && id < P_MACRO0 + MACRO_N; }
+
 static const param_desc_t *track_desc(const track_t *t, uint32_t id)
 {
     if (midi_track_audio_disabled(t->eng_req, id)) {
@@ -387,6 +397,8 @@ static const param_desc_t *track_desc(const track_t *t, uint32_t id)
         return &PULSAR_DEC[id - P_ATK];
     if (t->eng_req == ENGI_PULSAR && id == P_ED_SHP)
         return &PULSAR_SIZE_D;
+    if (macro_id(id))                                   /* fork: the macros (macros.c) */
+        return &MACRO_D[id - P_MACRO0];
     if (t->eng_req == ENGI_MOOG && id >= P_FM1_ATK && id <= P_FM1_REL)   /* fork: MOOG's CONTOUR page */
         return &MOOG_CONTOUR_D[id - P_FM1_ATK];
     if (id >= P_E0 && id <= P_E7) {                   /* the engine asked for (t->engine follows after a fade) */
@@ -403,6 +415,8 @@ static const param_desc_t *param_desc_of(uint32_t e, uint32_t id)
 {
     if (e == 2u && id >= P_FM1_ATK && id <= P_FM4_LEVEL)
         return &CZ_ED[id - P_FM1_ATK];
+    if (macro_id(id))                                   /* fork: the macros */
+        return &MACRO_D[id - P_MACRO0];
     if (e == ENGI_MOOG && id >= P_FM1_ATK && id <= P_FM1_REL)   /* fork: MOOG's contour and KBD */
         return &MOOG_CONTOUR_D[id - P_FM1_ATK];
     return id >= P_E0 ? &ENGINES[e]->edit[id - P_E0] : &TP[id];

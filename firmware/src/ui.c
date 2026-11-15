@@ -77,11 +77,15 @@ static uint8_t browse_loads, browse_mark;    /* sound loads so far; at the brows
 #define TY_PIXEL ty_pixel()
 static uint32_t ty_pixel(void) { return (PREF_BITS & PREF_PIXEL) != 0u; }   /* (gfx.c TY_*: the type's roles) */
 /* HOME SELECT (the menu): what SELECT turns on HOME, kept in favorites.factory[15][25] (0, any other: BPM) */
-enum { HS_BPM, HS_MOD, HS_LEVEL, HS_SWING, HS_TRANS, HS_CHORD, HS_ARATE, HS_PATTERN, HS_OFF, HS_N };
+enum { HS_BPM, HS_MOD, HS_LEVEL, HS_SWING, HS_TRANS, HS_CHORD, HS_ARATE, HS_PATTERN, HS_OFF, HS_SOUND, HS_N };
 static const char *const HS_NAME[HS_N] = {"BPM", "MOD WHEEL", "LEVEL", "SWING", "TRANSPOSE", "CHORD", "ARP RATE", "PATTERN",
-                                          "OFF"};
+                                          "OFF", "SOUND"};
+/* fork: SOUND (SELECT turns the LIBRARY on the selected track, the sound changing as it turns: browse.c lib_home_turn)
+ * is Libeccio's first choice: the stored 0 means SOUND there, the stored HS_SOUND BPM (the two swapped) */
+static void lib_home_turn(int32_t s);               /* (browse.c) */
+static uint32_t hs_swap(uint32_t v) { return LIBECCIO_MELODEE_DEFAULTS ? v : v == HS_BPM ? HS_SOUND : v == HS_SOUND ? HS_BPM : v; }
 #define HOME_SELECT (favorites.factory[15][25])
-static uint32_t home_select(void) { return HOME_SELECT < HS_N ? HOME_SELECT : HS_BPM; }
+static uint32_t home_select(void) { return HOME_SELECT < HS_N ? hs_swap(HOME_SELECT) : HS_BPM; }
 /* GLO SELECT (the menu): what SELECT turns with GLO held, on any page (the same choices), kept in bits 1..4 of
  * favorites.factory[15][24] (bit 0: a CZ-1 star; 0, any other: BPM) */
 #define GLO_SELECT (favorites.factory[15][24])
@@ -1147,6 +1151,13 @@ static const page_t *stage_page(void)
     stage_pg.scope = e == ENGI_PROPHET ? SC_P5 : e == ENGI_CZ ? SC_CZ1 : SC_ENGINE;
     for (k = 0; k < 4u; k++)
         stage_pg.id[k] = e == ENGI_PROPHET ? P5_K[k] : e == ENGI_CZ ? CZ_K[k] : ENGINES[e]->knob[k];
+#if !LIBECCIO_MELODEE_DEFAULTS
+    if (e != ENGI_MIDI) {                               /* fork: the same four on every sound: the macros (macros.c) */
+        stage_pg.scope = SC_TRACK;
+        for (k = 0; k < 4u; k++)
+            stage_pg.id[k] = (uint8_t)(P_MACRO0 + k);
+    }
+#endif
     return &stage_pg;
 }
 /* HOME: what KNOB k edits (0: nothing there) */

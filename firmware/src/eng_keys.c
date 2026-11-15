@@ -30,12 +30,12 @@ static const uint8_t KEYS_EG[5][4] = {
     {60, 90, 110, 85},       /* PAD */
     {100, 100, 127, 105},    /* SWELL */
 };
-static void keys_eg_adsr(int32_t eg, int16_t *p)
+static void keys_eg_adsr(int32_t eg, track_t *t)        /* (in the ISR too: through the macros' hold, macros.c) */
 {
     int32_t x = clamp(eg, 0, 127) * 4 * 256 / 127, i = x >> 8, f = x & 255, k;
     if (i >= 4) { i = 3; f = 256; }
     for (k = 0; k < 4; k++)
-        p[P_ATK + k] = (int16_t)(KEYS_EG[i][k] + (((KEYS_EG[i + 1][k] - KEYS_EG[i][k]) * f) >> 8));
+        macro_store(t, P_ATK + (uint32_t)k, (int16_t)(KEYS_EG[i][k] + (((KEYS_EG[i + 1][k] - KEYS_EG[i][k]) * f) >> 8)));
 }
 
 static inline int32_t keys_saw(uint32_t ph, uint32_t inc) { return ((int32_t)(ph >> 16) - 32768) - blep(ph, inc); }
@@ -48,7 +48,7 @@ static void keys_block(track_t *t)
     if (part >= NPART)
         return;
     if (keys_eg_was[part] != t->p[P_E2]) {
-        keys_eg_adsr(t->p[P_E2], t->p);
+        keys_eg_adsr(t->p[P_E2], t);
         keys_eg_was[part] = t->p[P_E2];
     }
     keys_lfo[part] += LFO_INC[clamp(t->p[P_E6], 0, 127)];
@@ -172,7 +172,7 @@ static void keys_preset_loaded(track_t *t, uint32_t pi)
     (void)pi;
     if (t->eng_req != ENGI_KEYS)
         return;
-    keys_eg_adsr(t->p[P_E2], t->p);
+    keys_eg_adsr(t->p[P_E2], t);
     if (part < NPART)
         keys_eg_was[part] = t->p[P_E2];
 }

@@ -228,7 +228,7 @@ static __attribute__((noinline)) void mix_prepare_batch(uint32_t n,uint32_t nt) 
     for(uint32_t p=0;p<nt;p++){
         track_t *t=&trk[p];
         if(t->engine==ENGI_MIDI){batch_rendered[p]=0;continue;}
-        mod_begin(t);batch_mod[p]=mod;memcpy(batch_params[p],t->p,sizeof t->p);
+        macro_mod_begin(t);batch_mod[p]=mod;memcpy(batch_params[p],t->p,sizeof t->p);
         spread_on=t->p[P_SPRD]>0 && (trk_vmode(t)==V_POLY || trk_vmode(t)==V_UNISON);
         batch_spread_on[p]=spread_on;spread_buf=batch_spread[p];
         batch_rendered[p]=track_render_audio(t,batch_pcm[p],n,0);
@@ -267,7 +267,7 @@ static __attribute__((noinline)) void mix_part(track_t *t,uint32_t n)
     }else
 #endif
     {
-        part_buf=part_storage;spread_buf=spread_storage;mod_begin(t);
+        part_buf=part_storage;spread_buf=spread_storage;macro_mod_begin(t);
         spread_on=t->p[P_SPRD]>0 && (trk_vmode(t)==V_POLY || trk_vmode(t)==V_UNISON);
         rendered=(int)track_render_audio(t,part_buf,n,0);
     }

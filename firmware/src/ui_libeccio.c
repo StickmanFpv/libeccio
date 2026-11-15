@@ -47,23 +47,36 @@ static uint32_t lh_slots(uint32_t *k)
 /* ------------------------------------------------------ the sound card --- */
 static void lh_card(void)
 {
-    uint32_t s = song.sel % NTRK, ch = s < NPART ? slot_ch[s] : 0u, pending = browse_pending(), src, kk;
+    uint32_t s = song.sel % NTRK, ch = s < NPART ? slot_ch[s] : 0u, pending = browse_pending(), src, kk, lib = 0;
     uint16_t tc = T_TRK(s), bg = ux_mix(T_BG, tc, 24);
     char nm[24], sub[32], pill[8], tag[6];
     int32_t oct = song.octave, pw, room;
     const aafont_t *nf;
-    if (pending) {                                      /* browsing: the sound the list shows, not yet loaded */
+    if (lib_home_pending(&src, &kk)) {                  /* SELECT turning the LIBRARY: the sound it lands on */
+        entry_label(src, kk, tag, nm);
+        if (!nm[0]) str_cpy(nm, tag, sizeof nm);
+        pending = 1;
+        lib = 1u + lib_home.pos;
+    } else if (pending) {                               /* browsing: the sound the list shows, not yet loaded */
         src = browse_shown(&kk);
         entry_label(src, kk, tag, nm);
         if (!nm[0]) str_cpy(nm, tag, sizeof nm);
     } else {
+        uint32_t li = lib_index_of(TSEL);
+        lib = li < LIB_N ? li + 1u : 0u;
         sound_name(TSEL, nm);
         if (!nm[0]) str_cpy(nm, ENGINES[eng_idx(TSEL->eng_req)]->name, sizeof nm);
     }
-    str_cpy(sub, N_VOICE[clamp(TSEL->p[P_VOICE], 0, 3)], sizeof sub);
-    str_cpy(sub + str_len(sub), "  OCT ", 8);
-    if (oct > 0) str_cpy(sub + str_len(sub), "+", 2);
-    fmt_int(sub + str_len(sub), oct);
+    if (lib) {                                          /* a LIBRARY sound: its kind and its engine */
+        str_cpy(sub, LIB_CAT_NAME[((lib - 1u) / 8u) % LIB_CATS], sizeof sub);
+        str_cpy(sub + str_len(sub), "  ", 3);
+        str_cpy(sub + str_len(sub), ENGINES[eng_idx(LIBRARY[lib - 1u][0])]->name, sizeof sub - str_len(sub));
+    } else {
+        str_cpy(sub, N_VOICE[clamp(TSEL->p[P_VOICE], 0, 3)], sizeof sub);
+        str_cpy(sub + str_len(sub), "  OCT ", 8);
+        if (oct > 0) str_cpy(sub + str_len(sub), "+", 2);
+        fmt_int(sub + str_len(sub), oct);
+    }
     if (ch) {
         str_cpy(pill, "CH ", sizeof pill);
         fmt_int(pill + 3, (int32_t)ch);
@@ -71,20 +84,27 @@ static void lh_card(void)
         str_cpy(pill, "EDIT", sizeof pill);
     }
     {
-        uint32_t sig = str_hash(str_hash(str_hash(s * 7u + pending * 3u + ux.gen * 977u + ux.pal * 31u + 1u, nm), sub), pill);
+        uint32_t sig = str_hash(str_hash(str_hash(s * 7u + pending * 3u + lib * 131u + ux.gen * 977u + ux.pal * 31u + 1u, nm),
+                                         sub), pill);
         if (!ui.force && sig == lh.card)
             return;
         lh.card = sig;
     }
     pw = text_w(TY_LB, pill) + 10;
-    room = BOX_W - 16 - pw - 8;
+    room = BOX_W - 16 - pw - 8 - 30;                    /* (the part's number at the left) */
     nf = ty_fit(TY_VL, nm, room);
     for (uint32_t band = 0; band < (uint32_t)LH_CARD_H; band += CV_MAX / BOX_W) {
         cv_begin_band(BOX_W, LH_CARD_H, T_BG, band);
         cv_rrect(0, 0, BOX_W, LH_CARD_H, 8, tc, T_BG);
         cv_rrect(2, 2, BOX_W - 4, LH_CARD_H - 4, 6, bg, tc);
-        cv_free_text(10, ty_y(19, nf), nf, nm, pending ? T_ACCENT : T_TEXT, bg, room);
-        cv_free_text(10, ty_y(41, TY_LB), TY_LB, sub, tc, bg, BOX_W - 20);
+        {   /* the part: its number, large, in its colour (which of the four the knobs and SELECT change) */
+            char pn[3];
+            fmt_int(pn, (int32_t)s + 1);
+            cv_rrect(8, 9, 24, LH_CARD_H - 18, 5, tc, bg);
+            cv_text_c(20, ty_y(LH_CARD_H / 2, TY_TX), TY_TX, pn, T_INK, tc);
+        }
+        cv_free_text(40, ty_y(19, nf), nf, nm, pending ? T_ACCENT : T_TEXT, bg, room);
+        cv_free_text(40, ty_y(41, TY_LB), TY_LB, sub, tc, bg, BOX_W - 50);
         if (ch) {                                       /* its channel: a pill in its colour */
             cv_rrect(BOX_W - 8 - pw, 11, pw, 18, 5, tc, bg);
             cv_text_c(BOX_W - 8 - pw / 2, ty_y(20, TY_LB), TY_LB, pill, T_INK, tc);
@@ -131,10 +151,17 @@ static void lh_knob(uint32_t c)
             static const int16_t RING[LH_RING_N][2] = {
                 {-724, 724}, {-923, 444}, {-1018, 115}, {-998, -228}, {-867, -545}, {-638, -801}, {-338, -967},
                 {0, -1024}, {338, -967}, {638, -801}, {867, -545}, {998, -228}, {1018, 115}, {923, 444}, {724, 724}};
-            int32_t lit = r1 < 0 ? 0 : (r1 * (LH_RING_N - 1) + 500) / 1000 + 1;
-            for (i = 0; i < LH_RING_N; i++)
-                cv_disc(cx + RING[i][0] * LH_RING_R / 1024, cy + RING[i][1] * LH_RING_R / 1024, i < lit ? 6 : 4,
-                        i < lit ? (hot ? T_ACCENT : kc) : T_LINE, 0);
+            int32_t lit = r1 < 0 ? 0 : (r1 * (LH_RING_N - 1) + 500) / 1000 + 1, lo = 0, hi = lit - 1;
+            if (d->fmt == F_BIPCT && d->min < 0) {      /* bipolar (the macros): lit from the top to the value */
+                int32_t at = (r1 * (LH_RING_N - 1) + 500) / 1000, mid = LH_RING_N / 2;
+                lo = at < mid ? at : mid;
+                hi = at < mid ? mid : at;
+            }
+            for (i = 0; i < LH_RING_N; i++) {
+                int on = r1 >= 0 && i >= lo && i <= hi;
+                cv_disc(cx + RING[i][0] * LH_RING_R / 1024, cy + RING[i][1] * LH_RING_R / 1024, on ? 6 : 4,
+                        on ? (hot ? T_ACCENT : kc) : T_LINE, 0);
+            }
             {   /* the value inside: the label face, its unit beside it when it fits */
                 char vu[16];
                 str_cpy(vu, val, sizeof vu);

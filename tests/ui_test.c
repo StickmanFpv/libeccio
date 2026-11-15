@@ -5045,6 +5045,72 @@ static int test_pattern_shape(void)
     return bad;
 }
 
+#if !LIBECCIO_MELODEE_DEFAULTS
+/* fork: Libeccio's own build (run_tests: ui_libeccio): HOME's knobs are the macros, a detent moves them a lot (KNOB
+ * ACCEL OFF: one step), they modulate without changing the sound, a new sound starts them at 0, SELECT turns the
+ * LIBRARY and loads where it rests */
+static int test_libeccio_build(void)
+{
+    int bad = 0;
+    uint32_t k;
+    ui_power_on();
+    track_select(0);
+    set_engine_of(TSEL, ENGI_KEYS);
+    apply_preset(0);
+    go_home();
+    frame();
+    {
+        const page_t *sp = stage_page();
+        int16_t *vp;
+        bad += check("Libeccio HOME: the four macros TONE BITE SHAPE SPACE, at 0",
+                     sp->id[0] == P_MACRO0 && sp->id[3] == P_MACRO0 + 3u && str_eq(page_desc(sp, 0, &vp)->label, "TONE") &&
+                     str_eq(page_desc(sp, 3, &vp)->label, "SPACE") && !TSEL->p[P_MACRO0] && !TSEL->p[P_MACRO0 + 3u]);
+    }
+    turn(EN_K1, 1);
+    frame();
+    bad += check("  a detent of TONE: 5 (the range in about 24)", TSEL->p[P_MACRO0] == 5);
+    PREF_BITS |= PREF_ACCEL_OFF;
+    turn(EN_K1, 1);
+    frame();
+    PREF_BITS &= (uint8_t)~PREF_ACCEL_OFF;
+    bad += check("  KNOB ACCEL OFF: one step a detent", TSEL->p[P_MACRO0] == 6);
+    {
+        int16_t send = TSEL->p[P_FXSEND], cut = TSEL->p[P_E0];
+        TSEL->p[P_MACRO0] = 50;
+        TSEL->p[P_MACRO0 + 3u] = 30;
+        for (k = 0; k < 200u; k++) {                    /* (the macros glide there) */
+            macro_mod_begin(TSEL);
+            if (k < 199u && mod.on) mod_end(TSEL);
+        }
+        bad += check("  TONE 50, SPACE 30 while rendering: the cutoff up, the send up",
+                     mod.on && mod.cut == 50 * 256 && TSEL->p[P_FXSEND] == clamp(send + 60, 0, 127) && TSEL->p[P_E0] == cut);
+        mod_end(TSEL);
+        bad += check("  .. and the sound itself unchanged", TSEL->p[P_FXSEND] == send && TSEL->p[P_E0] == cut);
+    }
+    {   /* a project keeps them */
+        static project_t pj;
+        TSEL->p[P_MACRO0 + 2u] = -40;
+        project_capture(&pj);
+        TSEL->p[P_MACRO0 + 2u] = 0;
+        pj.sum = proj_sum(&pj);
+        project_restore_runtime(&pj);
+        bad += check("  a project keeps the macros", TSEL->p[P_MACRO0 + 2u] == -40 && TSEL->p[P_MACRO0] == 50);
+    }
+    apply_preset(1);
+    bad += check("  a new sound: the macros at 0", !TSEL->p[P_MACRO0] && !TSEL->p[P_MACRO0 + 3u]);
+    apply_preset(0);
+    bad += check("SELECT on HOME: SOUND (the LIBRARY)", home_select() == HS_SOUND);
+    select_turn(HS_SOUND, 1);
+    frame();
+    bad += check("  a detent: the next LIBRARY sound shown, not loaded yet",
+                 lib_home.on && lib_home.pos == 17u && TSEL->eng_req == ENGI_KEYS);
+    frames(300);
+    bad += check("  at rest: loaded (FM6's TINE EP)", !lib_home.on && TSEL->eng_req == ENGI_FM6 && TSEL->preset == 0u);
+    ui_power_on();
+    return bad;
+}
+#endif
+
 /* Stage's knobs after DRUM SOUND (the page HOME keeps): Stage's cards alone, nothing sent while they rest (last in
  * main: its frames move the clock the breathing checks read) */
 static int test_stage_knobs_after_drum(void)
@@ -5866,6 +5932,9 @@ static int test_seq_keys(void)
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
+#if !LIBECCIO_MELODEE_DEFAULTS
+    return test_libeccio_build() ? 1 : 0;               /* fork: Libeccio's own build: its own tests */
+#endif
     int bad = test_boot_maintenance();
     bad += test_prophet_pages();
     bad += test_large_face();
