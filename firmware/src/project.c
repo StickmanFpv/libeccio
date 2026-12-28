@@ -685,7 +685,9 @@ static void project_capture(project_t *p)
             p->t[i].p[P_SLOTCH] = src < NPART && slot_ch[src] ? (int16_t)(100 + slot_ch[src]) : 0;   /* fork */
             for (uint32_t j = 0; j < 4u; j++)               /* fork: the macros (-64..63, inside a project's -64..127) */
                 p->t[i].p[P_MACRO0 + j] = (int16_t)clamp(trk[src % NTRK].p[P_MACRO0 + j], -64, 63);
-            p->t[i].p[P_MACROMARK] = MACRO_MARK;            /* (marked: an older song's retired data there is not) */
+            p->t[i].p[P_MACROMARK] = (p->t[i].p[P_MACRO0] | p->t[i].p[P_MACRO0 + 1u] | p->t[i].p[P_MACRO0 + 2u] |
+                                      p->t[i].p[P_MACRO0 + 3u]) ? MACRO_MARK : 0;   /* (marked: an older song's retired
+                                                    * data there is not; no macro moved: Melodee's bytes) */
             p->t[i].engine = t->eng_req;
             p->t[i].mpc_octave = t->mpc_octave;
             p->t[i].preset = t->preset;

@@ -30,6 +30,7 @@ static const char *const PRESET_CAT[NENGINES] = {
     [ENGI_ENSEMBLE] = "SPSPPSPPEPFLSP",                  /* ENSEMBLE: Caravel's strings, choirs, drones, a pulse, a solo */
     [ENGI_DRONE] = "PPPPPPPPPPEPFFFP",                  /* DRONE: drones (PAD), IRON BELLS, noisy ones FX */
     [ENGI_VA] = "PPPPPRSK",                             /* VA: GR!MM's pads and drones, brass, strings, a lead */
+    [7] = "GGGGGPGG",                                   /* fork: WHEEL (its five, GR!MM's three) */
     [ENGI_CHOIR] = "PPPPPPPP",                          /* CHOIR: GR!MM's four, four more */
     [ENGI_PULSAR] = "DDDDDDDDDDDDDD",                           /* PULSAR: kits */
 #if MELODEE_LEGACY_EXTRAS                                /* (retired: PHASE VOICE NOISE) */

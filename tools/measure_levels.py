@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 D=os.environ.get('LEVELS_DIR','build/levels'); os.makedirs(D,exist_ok=True)
 HS=sys.argv[1] if len(sys.argv)>1 else '/root/src/melodee/build/hostsim'
 TAG=sys.argv[2] if len(sys.argv)>2 else 'before'
-ENG={'SID':(3,32),'DRUM':(10,4),'FM6':(12,37),'CZ':(15,65),'PROPHET':(19,201),'SEM':(22,8),'HADES':(23,8),'MOOG':(24,12),'PULSAR':(25,14),'VOICE':(26,10),'KEYS':(27,12),'CHOIR':(28,8),'ENSEMBLE':(29,14),'DRONE':(30,16),'VA':(31,8)}
+ENG={'SID':(3,32),'DRUM':(10,4),'FM6':(12,37),'CZ':(15,65),'PROPHET':(19,201),'SEM':(22,8),'HADES':(23,8),'MOOG':(24,12),'PULSAR':(25,14),'VOICE':(26,10),'KEYS':(27,12),'CHOIR':(28,8),'ENSEMBLE':(29,14),'DRONE':(30,16),'VA':(31,8),'WHEEL':(7,8)}
 if os.environ.get('ONLY'): ENG={k:v for k,v in ENG.items() if k in os.environ['ONLY'].split(',')}   # (some engines: merge by hand)
 KIT=','.join(str(x) for x in [36,42,38,42,36,42,38,46,36,42,38,42,36,35,38,49])
 meter=pyln.Meter(44100)

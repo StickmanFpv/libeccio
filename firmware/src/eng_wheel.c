@@ -273,6 +273,10 @@ static const preset_t WHEEL_PRESETS[] = {
     {"GOSPEL", {6, 0, 0, 0, 1, 60, 40, 2}, {0, 64, 127, 45}, 0, 0},
     {"SOFT FLUTE", {1, 0, -2, 0, 0, 10, 0, 1}, {0, 64, 127, 55}, 0, 0},
     {"ROCK DRIVE", {7, 0, 0, 0, 0, 70, 100, 2}, {0, 64, 127, 40}, 0, 0},
+    /* fork: GR!MM's WHEEL sounds (its store.c SND_FACTORY; GR!MM's WHEEL is this organ, the rotary at SLOW) */
+    {"TOMB HUM", {0, 0, 0, 0, 0, 10, 0, 1}, {70, 40, 60, 90}, 0, 0},
+    {"FUNERAL ORGAN", {15, 0, 0, 0, 0, 20, 10, 1}, {10, 20, 75, 60}, 0, 0},
+    {"CHAPEL", {12, 0, 0, 0, 0, 10, 0, 1}, {10, 90, 127, 55}, 0, 0},
 };
 
 static const engine_t ENG_WHEEL = {

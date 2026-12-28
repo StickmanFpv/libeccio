@@ -66,6 +66,7 @@ _Static_assert(NSTEP <= 128u && NTRK * NPAT <= 64u, "recorded-note identifiers")
                                  * 2026-10-10: the flash for the redesign; CZ-1 keeps PHASE's phase-distortion core) */
 #endif
 #define MELODEE_PROPHET 1
+#define LIBECCIO_WHEEL 1        /* fork: Melodee's retired WHEEL back (Felucca's organ, as GR!MM's WHEEL is: its sounds) */
 #define ENGI_FM6 12u
 #define ENGI_PROPHET 19u /* 16..18 reserved: historical preset namespaces */
 #define USER_GENERAL 16u
@@ -87,7 +88,7 @@ _Static_assert(NSTEP <= 128u && NTRK * NPAT <= 64u, "recorded-note identifiers")
 #define USER_NONE 65535u
 #define ENGI_ANALOG 0u           /* retired in 1.2: never selectable (eng_ok), its stored sounds play silent */
 #define ENGI_DIGITAL 1u          /* retired: never selectable (eng_ok), its stored sounds play silent */
-#define NENG_SHOWN (16u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
+#define NENG_SHOWN (16u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS + (LIBECCIO_WHEEL && !MELODEE_LEGACY_EXTRAS))   /* the engines one can pick: PRESETS, the EDIT
                                                 * layer, the editor, in the display order of engines.c ENGINE_ORDER */
 #define ENGI_SLICE 13u           /* reserved without MELODEE_SLICE: never selectable (eng_ok) */
 #ifdef SMP_USER_SLOTS

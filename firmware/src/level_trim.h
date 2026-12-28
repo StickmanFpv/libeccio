@@ -18,6 +18,7 @@ static const uint16_t LVT_CHOIR[9] = {1860, 1790, 1966, 1728, 1995, 1792, 1701, 
 static const uint16_t LVT_ENSEMBLE[15] = {2394, 4311, 3254, 2233, 2261, 2038, 4148, 2383, 3236, 7111, 1589, 1649, 2023, 3219, 2928};   /* the last: a user sound */
 static const uint16_t LVT_DRONE[17] = {3885, 4854, 4593, 4986, 4676, 5709, 4133, 6144, 5426, 4436, 6189, 6075, 6179, 5294, 4425, 5105, 5045};   /* the last: a user sound */
 static const uint16_t LVT_VA[9] = {11425, 16306, 6827, 11118, 5592, 5741, 8582, 8250, 8414};   /* the last: a user sound */
+static const uint16_t LVT_WHEEL[9] = {3514, 3443, 3295, 4456, 2737, 4997, 6325, 6076, 3957};   /* the last: a user sound */
 /* engine e's trim for factory sound p (p >= its count, or a user sound: the median) */
 static inline __attribute__((always_inline)) uint16_t level_trim_of(uint32_t e, uint32_t p, int user)
 {
@@ -37,6 +38,7 @@ static inline __attribute__((always_inline)) uint16_t level_trim_of(uint32_t e, 
     case 29u: return LVT_ENSEMBLE[user || p >= 14u ? 14u : p];
     case 30u: return LVT_DRONE[user || p >= 16u ? 16u : p];
     case 31u: return LVT_VA[user || p >= 8u ? 8u : p];
+    case 7u: return LVT_WHEEL[user || p >= 8u ? 8u : p];
     default: return 4096u;
     }
 }

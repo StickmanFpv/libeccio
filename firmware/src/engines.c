@@ -68,6 +68,8 @@ static uint32_t eng_state_size(uint32_t e)
 #endif
 #if MELODEE_LEGACY_EXTRAS
     case ENGI_PHYS: return sizeof(phys_slot_t) * PHYS_POLY;
+#endif
+#if MELODEE_LEGACY_EXTRAS || LIBECCIO_WHEEL
     case 7: return sizeof(drw_part_t);
 #endif
 #if MELODEE_LEGACY_EXTRAS
@@ -137,8 +139,8 @@ static const engine_t *const ENGINES[NENGINES] = {
 #else
     &ENG_RETIRED,                /* 6: retired TRIO; stored ID reserved */
 #endif
-#if MELODEE_LEGACY_EXTRAS
-    &ENG_WHEEL,
+#if MELODEE_LEGACY_EXTRAS || LIBECCIO_WHEEL
+    &ENG_WHEEL,                  /* 7 (fork: back, LIBECCIO_WHEEL) */
 #else
     &ENG_RETIRED,                /* 7: retired WHEEL; stored ID reserved */
 #endif
@@ -205,6 +207,9 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
     ENGI_KEYS, ENGI_MOOG, ENGI_SEM, ENGI_HADES, ENGI_VA, ENGI_ENSEMBLE, ENGI_DRONE, ENGI_CHOIR, ENGI_VOICE, ENGI_PULSAR,   /* fork: its own engines first */
     ENGI_PROPHET,                /* Prophet replaces ANALOG in new-sound browsing */
     12,                          /* FM6 */
+#if LIBECCIO_WHEEL && !MELODEE_LEGACY_EXTRAS
+    7,                           /* fork: WHEEL */
+#endif
 #if MELODEE_LEGACY_EXTRAS
     2, ENGI_CZ, 3, 5,             /* PHASE CZ-1 SID VOICE */
     6, 7, 9,
@@ -226,7 +231,7 @@ static int eng_extra_retired(uint32_t e)
 #if !MELODEE_PROPHET_PROTOTYPE
     if (e == ENGI_ANALOG) return 1;
 #endif
-    return e == ENGI_DIGITAL || (!MELODEE_LEGACY_EXTRAS && (e == 2u || e == 5u || e == 6u || e == 7u || e == 9u || e == 11u));
+    return e == ENGI_DIGITAL || (!MELODEE_LEGACY_EXTRAS && (e == 2u || e == 5u || e == 6u || (e == 7u && !LIBECCIO_WHEEL) || e == 9u || e == 11u));
 }
 /* the engines one can pick, in ENGINE_ORDER: eng_ok(e), the n-th of them
  * eng_vis(n), e's place among them eng_rank(e), the next / previous one eng_step(e, dir) (wraps) */
