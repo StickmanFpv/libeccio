@@ -30,6 +30,9 @@ static const char *const PRESET_CAT[NENGINES] = {
     [ENGI_ENSEMBLE] = "SPSPPSPPEPFLSP",                  /* ENSEMBLE: Caravel's strings, choirs, drones, a pulse, a solo */
     [ENGI_DRONE] = "PPPPPPPPPPEPFFFP",                  /* DRONE: drones (PAD), IRON BELLS, noisy ones FX */
     [ENGI_VA] = "PPPPPRSK",                             /* VA: GR!MM's pads and drones, brass, strings, a lead */
+#if !MELODEE_LEGACY_EXTRAS
+    [11] = "PPPPFFFPFFFP",                              /* fork: NOISE, Caravel's (its categories) */
+#endif
     [7] = "GGGGGPGG",                                   /* fork: WHEEL (its five, GR!MM's three) */
     [ENGI_CHOIR] = "PPPPPPPP",                          /* CHOIR: GR!MM's four, four more */
     [ENGI_PULSAR] = "DDDDDDDDDDDDDD",                           /* PULSAR: kits */
@@ -227,22 +230,22 @@ enum { LM_LIB, LM_ALL, LM_FAV, LM_RECENT, LM_CAT };   /* fork: LM_LIB, the LIBRA
 #define LIB_CATS 8u
 static const char *const LIB_CAT_NAME[LIB_CATS] = {"Choir", "Bass", "Keys", "Pads", "Leads", "Plucks", "Drums", "FX"};
 static const uint8_t LIBRARY[][2] = {
-    /* CHOIR */  {ENGI_VOICE, 0}, {ENGI_VOICE, 9}, {ENGI_VOICE, 1}, {ENGI_PROPHET, 13}, {ENGI_PROPHET, 47},
-                 {ENGI_PROPHET, 70}, {ENGI_CZ, 38}, {ENGI_VOICE, 2},
+    /* CHOIR */  {ENGI_CHOIR, 0}, {ENGI_CHOIR, 3}, {ENGI_CHOIR, 2}, {ENGI_VOICE, 0}, {ENGI_CHOIR, 4},
+                 {ENGI_ENSEMBLE, 1}, {ENGI_VOICE, 1}, {ENGI_ENSEMBLE, 6},
     /* BASS */   {ENGI_HADES, 0}, {ENGI_MOOG, 0}, {ENGI_KEYS, 2}, {ENGI_HADES, 4}, {ENGI_MOOG, 1}, {ENGI_PROPHET, 52},
                  {ENGI_KEYS, 3}, {ENGI_FM6, 10},
-    /* KEYS */   {ENGI_KEYS, 0}, {ENGI_FM6, 0}, {ENGI_PROPHET, 62}, {ENGI_CZ, 28}, {ENGI_KEYS, 8}, {ENGI_PROPHET, 11},
+    /* KEYS */   {ENGI_KEYS, 0}, {ENGI_FM6, 0}, {ENGI_PROPHET, 62}, {ENGI_CZ, 28}, {ENGI_KEYS, 8}, {7, 7},
                  {ENGI_SEM, 7}, {ENGI_FM6, 14},
-    /* PADS */   {ENGI_SEM, 1}, {ENGI_KEYS, 9}, {ENGI_MOOG, 5}, {ENGI_PROPHET, 54}, {ENGI_SEM, 4}, {ENGI_KEYS, 10},
-                 {ENGI_FM6, 16}, {ENGI_PROPHET, 61},
+    /* PADS */   {ENGI_SEM, 1}, {ENGI_VA, 0}, {ENGI_ENSEMBLE, 0}, {ENGI_MOOG, 5}, {ENGI_FM6, 25}, {ENGI_DRONE, 0},
+                 {ENGI_VA, 6}, {ENGI_PROPHET, 54},
     /* LEADS */  {ENGI_MOOG, 2}, {ENGI_KEYS, 4}, {ENGI_SEM, 5}, {ENGI_MOOG, 8}, {ENGI_VOICE, 6}, {ENGI_PROPHET, 88},
                  {3, 8}, {ENGI_HADES, 7},
     /* PLUCKS */ {ENGI_KEYS, 7}, {ENGI_MOOG, 7}, {ENGI_HADES, 6}, {ENGI_PROPHET, 133}, {ENGI_FM6, 7}, {ENGI_KEYS, 5},
-                 {ENGI_FM6, 11}, {3, 25},
+                 {ENGI_FM6, 11}, {ENGI_FM6, 36},
     /* DRUMS */  {ENGI_PULSAR, 0}, {ENGI_PULSAR, 10}, {ENGI_PULSAR, 3}, {ENGI_PULSAR, 8}, {ENGI_PULSAR, 12},
                  {ENGI_DRUM, 0}, {ENGI_DRUM, 1}, {ENGI_PULSAR, 11},
     /* FX */     {ENGI_KEYS, 11}, {ENGI_KEYS, 6}, {ENGI_VOICE, 8}, {ENGI_VOICE, 5}, {ENGI_PULSAR, 4}, {ENGI_PULSAR, 5},
-                 {3, 29}, {ENGI_MOOG, 3},
+                 {ENGI_DRONE, 12}, {ENGI_DRONE, 8},
 };
 #define LIB_N NELEM(LIBRARY)
 _Static_assert(LIB_N == 8u * LIB_CATS, "the LIBRARY: eight of each kind");

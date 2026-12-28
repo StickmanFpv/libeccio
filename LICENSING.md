@@ -144,3 +144,9 @@ levelled, 8 bits (its `tools/gen_choir.py` says how). Changes made by Libeccio: 
 firmware draws the smaller band-limited sizes from it at power-on. No recording is included whole. Provided as is,
 without warranties (the licence's Section 5); no endorsement by the authors, their university or the singers is
 implied. CHOIR's DSP (`firmware/src/eng_choir.c`) is GR!MM's choir code (GPL-3.0-only), Copyright (C) 2026 GR!MM.
+
+## Ported from Caravel and GR!MM
+
+`firmware/src/eng_sem.c`, `eng_hades.c`, `eng_ensemble.c`, `eng_drone.c`: Caravel (bonszaimusic, <https://github.com/bonszaimusic/caravel>), GPL-3.0-only.
+`firmware/src/eng_noise_cv.c`: Caravel's NOISE, MIT (Copyright (C) 2026 Leo Kuroshita, Hügelton Instruments; Copyright (C) 2026 bonszaimusic).
+`firmware/src/eng_voice.c`, `eng_choir.c`, `eng_va.c`, `fx_grain.h`, GR!MM's FM patches in `eng_fm6.c`: GR!MM (<https://github.com/GRiMMBIENT/grimm>), GPL-3.0-only, Copyright (C) 2026 GR!MM, with the Felucca portions they keep.

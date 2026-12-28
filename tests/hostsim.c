@@ -148,6 +148,7 @@ static void host_preset_values(track_t *t, uint32_t e, uint32_t pi, const preset
     voice_preset_loaded(t, pi);                   /* fork: VOICE's movement */
     keys_preset_loaded(t, pi);
     va_preset_loaded(t, pi);
+    noise_preset_loaded(t, pi);
 }
 static void host_preset_req(track_t *t, uint32_t e, uint32_t pi)
 {
@@ -889,6 +890,7 @@ int main(int argc, char **argv)
         voice_preset_loaded(&inst, preset % ENGINES[eng]->npresets);
         keys_preset_loaded(&inst, preset % ENGINES[eng]->npresets);
         va_preset_loaded(&inst, preset % ENGINES[eng]->npresets);
+        noise_preset_loaded(&inst, preset % ENGINES[eng]->npresets);
     }
     fm6_track_loaded(&inst);                            /* FM6: the preset's patch */
     inst.p[P_VOICE] = (int16_t)mono;

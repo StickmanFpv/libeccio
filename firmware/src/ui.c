@@ -1035,6 +1035,7 @@ static void apply_preset_to(track_t *t, uint32_t pi)
     voice_preset_loaded(t, pi);                       /* fork: VOICE's movement */
     keys_preset_loaded(t, pi);                        /* fork: KEYS's EG into the ADSR */
     va_preset_loaded(t, pi);                          /* fork: VA: GR!MM's movement */
+    noise_preset_loaded(t, pi);                       /* fork: NOISE: Caravel's filter LFO */
     load_end(t);
 }
 

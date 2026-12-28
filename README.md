@@ -26,6 +26,7 @@ test suite; CPU load on the FM-1 is not measured yet. Keep a backup and the offi
 | **DRONE** | Four sine cells phase-modulating one another along a topology (PAIRS, CHAIN, RING), or, in the CELL topologies, a cell for each key you hold, so a chord grows the network; WIDTH, COUPLE, CHAR, DRIFT, TONE; Caravel's 16 sounds | Caravel |
 | **VA** | GR!MM's saws: SAW, SQUARE (two detuned oscillators) or SUPERSAW (seven saws), a resonant low-pass; GR!MM's dark pads, drones, brass and strings with their slow movement | [GR!MM](https://github.com/GRiMMBIENT/grimm) (Felucca's ANALOG loop, its own SUPERSAW) |
 | **WHEEL** | Melodee's retired tonewheel organ back (Felucca's, the organ GR!MM's WHEEL is): 16 drawbar registrations, percussion, click, drive, the rotary; with GR!MM's TOMB HUM, FUNERAL ORGAN and CHAPEL | Felucca, [GR!MM](https://github.com/GRiMMBIENT/grimm) |
+| **NOISE** | Caravel's NOISE (Felucca's, made rougher): analog noise, dust, shift registers and metallic register tones through a resonant filter, DIRT folding and crushing it; Caravel's 12 drones and textures. Melodee's retired NOISE sounds play again | Caravel (MIT) |
 | **PULSAR** | Big driven drums after SOMA's Pulsar-23, a full kit on the keys (GM map, the first C is the kick): kick and deep kick, snare, second snare, rimshot, clap, closed / pedal / open hats, cymbals, six toms (and congas), cowbell and bells; DROP, a tunable snare, TONE (808 squares to ring-mod to lo-fi digital noise), per-voice grit, a glued bus, SUST for drones, SHAOS for per-hit chaos, SIZE from muffled to thunder; the four decays on the ENV page (kick, snare, metal, toms) | new (original DSP) |
 
 They come first in the sound browser; Melodee's PROPHET, FM6, CZ-1, SID and DRUM follow. The four tracks start as MOOG,
@@ -36,7 +37,7 @@ after INIT VOICE; VOICE has GR!MM's sung voices, CHOIR its choirs, VA its saws a
 docs/MELODEE_README.md). Libeccio's own home screen and macros (below) are still in the code, off: a build with
 `-DLIBECCIO_UI=1` brings them back.
 
-**Library.** In the sound browser's LIST (KNOB 1: ALL, favourites, RECENT, the categories) there is also LIBRARY: 64
+**Library.** (Now with the choirs, ENSEMBLE, VA, DRONE, WHEEL and GR!MM's FM sounds.) In the sound browser's LIST (KNOB 1: ALL, favourites, RECENT, the categories) there is also LIBRARY: 64
 curated sounds from every engine, eight of each kind (Choir, Bass, Keys, Pads, Leads, Plucks, Drums, FX). A MIDI program
 change 0..63 on a track's channel loads that LIBRARY sound into it (the K.O. II's or the KeyStep's program buttons).
 
