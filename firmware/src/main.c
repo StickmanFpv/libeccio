@@ -177,6 +177,7 @@ static void melodee_init(void)
     undo_depth++;                             /* (no undo copy of the power-on loads) */
     fm6_init();                               /* every track's FM6 patch: the init voice */
     cz_init();
+    ch_tables_init();                         /* fork: CHOIR's smaller cycles, drawn once */
     for (i = 0; i < NTRK; i++) {
         track_t *t = &trk[i];
         track_defaults(t);

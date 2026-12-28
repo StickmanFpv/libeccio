@@ -129,3 +129,18 @@ by those owners, nor by Hügelton Instruments.
 ## Radio
 
 Melodee never enables the Bluetooth / Wi-Fi radio of the hardware.
+
+## CHOIR's wavetables (VocalSet)
+
+Credit: choir recordings: VocalSet (Wilkins et al., 2018), CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>).
+
+CHOIR's singer cycles (`firmware/src/choir_tables.h`, made by `tools/gen_choir_tables.py` from GR!MM's
+`firmware/gen/grimm_choir.h`, <https://github.com/GRiMMBIENT/grimm>) come from
+[VocalSet: A Singing Voice Dataset](https://doi.org/10.5281/zenodo.1442513) by Julia Wilkins, Prem Seetharaman,
+Alison Wahl and Bryan Pardo (Northwestern University, 2018), licensed under the Creative Commons Attribution 4.0
+International licence (`LICENSES/CC-BY-4.0.txt`). Changes made by GR!MM: single cycles measured from the straight long
+tones of singers m6, m3, m4 and f7, f9, f4 (the strengths of their first 64 harmonics), one phase pattern a singer,
+levelled, 8 bits (its `tools/gen_choir.py` says how). Changes made by Libeccio: only each cycle's largest size kept; the
+firmware draws the smaller band-limited sizes from it at power-on. No recording is included whole. Provided as is,
+without warranties (the licence's Section 5); no endorsement by the authors, their university or the singers is
+implied. CHOIR's DSP (`firmware/src/eng_choir.c`) is GR!MM's choir code (GPL-3.0-only), Copyright (C) 2026 GR!MM.

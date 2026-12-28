@@ -26,6 +26,7 @@
 #include "eng_pulsar.c"         /* PULSAR: big driven drums after the Pulsar-23 */
 #include "eng_keys.c"           /* KEYS: after the Volca Keys */
 #include "eng_voice.c"          /* VOICE: GR!MM's sung vowels (the formant DSP of eng_formant.c) */
+#include "eng_choir.c"          /* CHOIR: GR!MM's choirs of real singers (VocalSet cycles, CC BY 4.0) */
 #include "eng_moog.c"           /* MOOG: Minimoog-style ladder synth (FMini-1, GPL-3.0) */
 #include "eng_hades.c"          /* HADES: dark sub-bass synth (Caravel, GPL-3.0) */
 #include "eng_sem.c"            /* SEM: Oberheim-style state-variable synth (Caravel, GPL-3.0) */
@@ -163,6 +164,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_PULSAR,                 /* 25: PULSAR */
     &ENG_VOICE,                  /* 26: VOICE (GR!MM's) */
     &ENG_KEYS,                   /* 27: KEYS */
+    &ENG_CHOIR,                  /* 28: CHOIR */
 };
 
 /* a track's engine number as an index (the audio paths: a compare, cheaper than % NENGINES; a bad number: 0) */
@@ -189,7 +191,7 @@ static const preset_t *eng_preset(const engine_t *e, uint32_t k)
  * engine indices, never a retired one. The indices stay as they are (the
  * stores and the protocol hold them); only this table orders them */
 static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
-    ENGI_KEYS, ENGI_MOOG, ENGI_SEM, ENGI_HADES, ENGI_VOICE, ENGI_PULSAR,   /* fork: its own engines first */
+    ENGI_KEYS, ENGI_MOOG, ENGI_SEM, ENGI_HADES, ENGI_CHOIR, ENGI_VOICE, ENGI_PULSAR,   /* fork: its own engines first */
     ENGI_PROPHET,                /* Prophet replaces ANALOG in new-sound browsing */
     12,                          /* FM6 */
 #if MELODEE_LEGACY_EXTRAS
