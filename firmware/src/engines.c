@@ -26,8 +26,9 @@
 #include "eng_pulsar.c"         /* PULSAR: big driven drums after the Pulsar-23 */
 #include "eng_keys.c"           /* KEYS: after the Volca Keys */
 #include "eng_voice.c"          /* VOICE: GR!MM's sung vowels (the formant DSP of eng_formant.c) */
-static uint32_t mix_blocks;                  /* fork: the mix's blocks (mix.c mix_block; ENSEMBLE's gap check) */
+static void *eng_part_state(uint32_t part, uint32_t bytes);   /* fork: a part's engine state in the arena (below) */
 #include "eng_ensemble.c"       /* ENSEMBLE: string machine with its ensemble (Caravel, GPL-3.0) */
+#include "eng_drone.c"          /* DRONE: four coupled cells (Caravel, GPL-3.0) */
 #include "eng_choir.c"          /* CHOIR: GR!MM's choirs of real singers (VocalSet cycles, CC BY 4.0) */
 #include "eng_moog.c"           /* MOOG: Minimoog-style ladder synth (FMini-1, GPL-3.0) */
 #include "eng_hades.c"          /* HADES: dark sub-bass synth (Caravel, GPL-3.0) */
@@ -75,6 +76,9 @@ static uint32_t eng_state_size(uint32_t e)
     case 3: return sizeof(sid_part_t);              /* SID (eng_sid.c) */
     case ENGI_DRUM: return sizeof(drum909_part_t);
     case ENGI_FM6: return sizeof(fm6_part_t);
+    case ENGI_ENSEMBLE: return sizeof(ens_t);      /* fork */
+    case ENGI_DRONE: return sizeof(drone_part_t);
+    case ENGI_CHOIR: return sizeof(ch_part_t);
 #if MELODEE_SLICE
     case ENGI_SLICE: return sizeof(slc_rb_t);
 #endif
@@ -91,6 +95,7 @@ static int eng_state_prepare(const track_t *t)
     uint32_t size = t->engine==ENGI_DRUM?drum_bytes(t):eng_state_size(t->engine);
     return !size || resource_get(RES_ENGINE0 + (uint32_t)(t - trk), size) != 0;
 }
+static void *eng_part_state(uint32_t part, uint32_t bytes) { return resource_get(RES_ENGINE0 + part % NPART, bytes); }
 static phys_slot_t *phys_slots(uint32_t part) { return resource_get(RES_ENGINE0 + part % NPART, sizeof(phys_slot_t) * PHYS_POLY); }
 static drum909_part_t *drum909_part(uint32_t part) { return resource_get(RES_ENGINE0 + part % NPART, sizeof(drum909_part_t)); }
 static drum_lane_t *drum_kit_part(uint32_t part) { return resource_get(RES_ENGINE0 + part % NPART, sizeof(drum_lane_t) * DV_NLANE); }
@@ -168,6 +173,7 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_KEYS,                   /* 27: KEYS */
     &ENG_CHOIR,                  /* 28: CHOIR */
     &ENG_ENSEMBLE,               /* 29: ENSEMBLE */
+    &ENG_DRONE,                  /* 30: DRONE */
 };
 
 /* a track's engine number as an index (the audio paths: a compare, cheaper than % NENGINES; a bad number: 0) */
@@ -194,7 +200,7 @@ static const preset_t *eng_preset(const engine_t *e, uint32_t k)
  * engine indices, never a retired one. The indices stay as they are (the
  * stores and the protocol hold them); only this table orders them */
 static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
-    ENGI_KEYS, ENGI_MOOG, ENGI_SEM, ENGI_HADES, ENGI_ENSEMBLE, ENGI_CHOIR, ENGI_VOICE, ENGI_PULSAR,   /* fork: its own engines first */
+    ENGI_KEYS, ENGI_MOOG, ENGI_SEM, ENGI_HADES, ENGI_ENSEMBLE, ENGI_DRONE, ENGI_CHOIR, ENGI_VOICE, ENGI_PULSAR,   /* fork: its own engines first */
     ENGI_PROPHET,                /* Prophet replaces ANALOG in new-sound browsing */
     12,                          /* FM6 */
 #if MELODEE_LEGACY_EXTRAS

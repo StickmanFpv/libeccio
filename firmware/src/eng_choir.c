@@ -15,7 +15,7 @@
  *   SING    singers a note, 2 .. 6 (fewer: lighter on the voice budget, a smaller choir)
  * Port notes: GR!MM's four sizes a cycle (band-limited for higher notes) are drawn at power-on from the harmonics
  * they are made of (ch_tables_init; choir_tables.h: 4.6 KB of flash instead of 28.8), into RAM, quicker to read.
- * A voice slot's choir state lives beside the voices (ch_vs, in the pool). */
+ * A voice's choir state is the part's engine state (ch_part_t, in Melodee's arena). */
 #include "choir_tables.h"
 
 #define CHR_SING 6u
@@ -44,7 +44,8 @@ typedef struct {
     int32_t nst, lp, nl, vpos;                        /* the drift's random; TONE's low-pass, the breath's; VOWEL */
     uint8_t lv[CHR_SING];                              /* its cycle's size (CHR_OFF's; 255: none yet) */
 } ch_vs_t;
-static ch_vs_t ch_vs[NPART * NVOICE + 1u] __attribute__((section(".pool")));
+#define CHR_POLY 6u
+typedef struct { ch_vs_t v[CHR_POLY]; } ch_part_t;    /* a part's: its engine state in the arena */
 static int32_t ch_nz = 0x3C6EF372;
 
 /* every cycle at its four sizes (256, 128, 64, 32 samples: the first 64, 32, 16, 8 harmonics), drawn from its
@@ -81,8 +82,8 @@ static void ch_tables_init(void)
 
 static ch_vs_t *ch_st(const track_t *t, const voice_t *v)
 {
-    uint32_t part = (uint32_t)(t - trk), lane = (uint32_t)(v - t->v);
-    return &ch_vs[part < NPART && lane < NVOICE ? part * NVOICE + lane : NPART * NVOICE];
+    ch_part_t *c = (ch_part_t *)eng_part_state((uint32_t)(t - trk), sizeof(ch_part_t));
+    return &c->v[(uint32_t)(v - t->v) % CHR_POLY];
 }
 
 static void ch_note_on(track_t *t, voice_t *v)
@@ -93,7 +94,7 @@ static void ch_note_on(track_t *t, voice_t *v)
         ch_tables_init();
     if (v->env || v->env_out)                           /* a retrigger: the singers sing on */
         return;
-    c->nst = (int32_t)(0x9E3779B9u ^ ((uint32_t)(c - ch_vs) * 0x85EBCA6Bu) ^ (uint32_t)ch_nz) | 1;
+    c->nst = (int32_t)(0x9E3779B9u ^ (((uint32_t)(t - trk) * 8u + (uint32_t)(v - t->v)) * 0x85EBCA6Bu) ^ (uint32_t)ch_nz) | 1;
     ch_nz = (int32_t)noise32(&ch_nz);
     for (i = 0; i < CHR_SING; i++) {                     /* the singers out of step, their vibratos, sways too */
         c->ph[i] = noise32(&c->nst), c->vp[i] = noise32(&c->nst), c->cp[i] = noise32(&c->nst);
@@ -207,7 +208,7 @@ static const engine_t ENG_CHOIR = {
     .note_on = ch_note_on,
     .render = ch_render,
     .knob = {P_E1, P_E2, P_E3, P_E4},                   /* VOWEL SPREAD TONE BRTH */
-    .poly = 6,
+    .poly = CHR_POLY,
     .units = ch_units,
     .keep = 0x00,
 };

@@ -10,8 +10,8 @@
  *   ENS    the ensemble's depth; RATE its speed; TEXT breath and roughness; MIX dry .. ensemble
  * The ensemble (ens_post): three taps of 6.0 / 8.5 / 11.0 ms from one ring, each moved by a slow and a fast LFO.
  * Port notes: Melodee's voice holds six state words: the slot's fixed calibration (Caravel's s[7]) is recomputed from the
- * slot (ens_calib), s[6] was unused. The ring lives in the pool, one a part (Caravel: the part's engine memory), cleared
- * after a gap (another engine had the part: mix_blocks). The ensemble is mono here (Caravel's stereo SPRD side buffer is
+ * slot (ens_calib), s[6] was unused. The ring is the part's engine state in Melodee's arena (Caravel: its engine
+ * memory), zeros again whenever another engine had the part. The ensemble is mono here (Caravel's stereo SPRD side buffer is
  * not Melodee's); the saw and pulse are Melodee's polyBLEP ones (Caravel: Felucca-Engines' osc_saw / osc_pulse). */
 static inline int32_t ens_saw(uint32_t ph, uint32_t inc) { return ((int32_t)(ph >> 16) - 32768) - blep(ph, inc); }
 static inline int32_t ens_pulse(uint32_t ph, uint32_t inc, uint32_t pw) { return (ens_saw(ph, inc) - ens_saw(ph + pw, inc)) >> 1; }
@@ -32,9 +32,7 @@ typedef struct {
     uint32_t fast[2];                      /* the fast LFO of each channel (phase) */
     int32_t delay[ENS_NT];                 /* each tap's delay in 1/256 sample, as of the last block */
     uint32_t live;                         /* 1 after the first block (the delays start at their targets) */
-    uint32_t seen;                         /* mix_blocks at the last block this part ran: a gap (another engine had the part) clears the ring */
 } ens_t;
-static ens_t ens_mem[NPART] __attribute__((section(".pool")));   /* (Caravel: the part's engine memory) */
 
 static void ens_note_on(track_t *t, voice_t *v)
 {
@@ -176,12 +174,7 @@ static __attribute__((noinline)) void ens_post_run(track_t *t, int32_t *b, uint3
     uint32_t slow_inc, fast_inc, slow_inc_b, fast_inc_b;
     if (part >= NPART || t->engine != ENGI_ENSEMBLE)
         return;
-    s = &ens_mem[part];
-    if (s->seen != mix_blocks && s->seen + 1u != mix_blocks) {   /* not the block after our last one: the engine was away (SEM and the other engines with no
-                                                                   * memory leave the region as it is): no old sound from the ring */
-        memset(s, 0, sizeof *s);
-    }
-    s->seen = mix_blocks;
+    s = (ens_t *)eng_part_state(part, sizeof(ens_t));
     slow_inc = 19500u + (uint32_t)p[P_E5] * 1075u;      /* 0.2 .. 1.6 Hz */
     fast_inc = 584000u + (uint32_t)p[P_E5] * 2000u;     /* 6 .. 8.6 Hz */
     slow_inc_b = (slow_inc * 165u) >> 7;                /* the right channel's taps: 1.29 x the slow and 1.17 x the fast rate of the left's */
