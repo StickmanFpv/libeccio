@@ -4,7 +4,7 @@
 /* fork: GRAIN, a granular cloud for the shared FX rack: GR!MM's GRAIN effect (GRiMMBIENT/grimm firmware/src/grain.c,
  * GPL-3.0-only), which is Felucca's GRAIN engine (hugelton/Felucca eng_grain.c: the Hann grain, its length from SIZE,
  * the interval from DENSITY, the spread and jitter from SCATTER, the level by overlap) over a ring of what is sent to it.
- *   the send's mono sum through the slot's TONE, at half the rate (22.05 kHz) into a ring (0.73 s) -> up to eight
+ *   the send's mono sum through the slot's TONE, at half the rate (22.05 kHz) into a ring (0.5 s) -> up to eight
  *   grains read from it, each at its own place behind the newest sample and its own pan -> back to full rate.
  * Its knobs: MIX, SIZE (a grain: 10 ms x 2^(SIZE / 24), 10 .. 390 ms) and MODE (CHAR's place), GR!MM's DENSITY and
  * SCATTER set for each:
@@ -17,9 +17,11 @@
  *   FREEZE  GR!MM's FREEZE: the ring stops recording, the grains go on from what it holds (choose it to hold a
  *           moment; another mode records again)
  * Port notes: Melodee's slots run sample by sample, so the grains are read a half-rate sample at a time; a grain's
- * read position is fixed point (Q8), so UP, DOWN and BACK are GR!MM's grains at another speed. 32 KiB from the audio
- * arena while it is on (as MASSIVE). */
-#define GE_LEN 16000u                                    /* the ring (half rate): 0.73 s */
+ * read position is fixed point (Q8), so UP, DOWN and BACK are GR!MM's grains at another speed. 22 KiB from the audio
+ * arena while it is on. */
+#define GE_LEN 11000u                                    /* the ring (half rate): 0.5 s (22 KB: it shares the arena with
+                                                         * MASSIVE; and GE_LEN << 8 stays out of the build's ROM-address
+                                                         * check, which reads -3145728 .. -4194304 as one) */
 #define GE_NG 8u
 static const int16_t GE_NORM[GE_NG + 1u] __attribute__((section(".data.fx_sloop"))) =
     {32767, 32767, 23170, 18919, 16384, 14654, 13377, 12385, 11585};   /* 1 / sqrt(overlap), Q15 */
@@ -31,7 +33,7 @@ typedef struct {
     int32_t cd, in_prev, out_l, out_r;
     uint8_t half, ok, size, mode;
 } fx_grain_t;
-_Static_assert(sizeof(fx_grain_t) < 32u * 1024u, "GRAIN fits 32 KiB");
+_Static_assert(sizeof(fx_grain_t) < 24u * 1024u, "GRAIN fits 24 KiB");
 
 /* a mode: density (GR!MM's DENSITY 0..127: 2^(D x 10 / 192) grains a second), scatter (0..127), the grains' speed
  * (Q8: 256 as recorded, negative backwards), the ring held */
@@ -86,8 +88,10 @@ static void ge_spawn(fx_grain_t *s, const ge_mode_t *m)
         return;
     g = &s->g[k];
     reach = m->step > 256 ? len * (uint32_t)m->step / 256u : len;   /* (UP reads twice its length) */
-    if (reach + 64u >= GE_LEN)
-        return;
+    if (reach + 64u >= GE_LEN) {                        /* (longer than the ring holds: as long as it can) */
+        reach = GE_LEN - 65u;
+        len = m->step > 256 ? reach * 256u / (uint32_t)m->step : reach;
+    }
     span = GE_LEN - 32u - reach;
     d = reach + 2u + (uint32_t)(((uint64_t)span * sc * (ge_rnd(s) & 0xFFFFu)) >> 23);   /* (sc / 128 of the span) */
     if (d >= GE_LEN - 2u) d = GE_LEN - 2u;

@@ -38,6 +38,18 @@ typedef struct {
     char name[11];
 } fm6_rom_t;
 #include "eng_fm6_rom.h"         /* FM6_ROM[FM6_NROM]: F9.. */
+/* fork: GR!MM's four FM patches (GRiMMBIENT/grimm firmware/gen/grimm_fm.h, made by its tools/gen_fm_patches.py,
+ * GPL-3.0-only; Copyright (C) 2026 GR!MM): BELL, ORGAN, SOFT PAD, REED, in the 155-byte single-voice layout. GR!MM's FM
+ * engine is Felucca's FM6, as this one: its sounds are these patches through the same macros (BRIGHT = MLVL, DECAY =
+ * MEG, DETUNE = DTUN). The presets after INIT VOICE (FM6_GRIMM) load them */
+static const uint8_t FM6_GRIMM_PATCH[4][FP_SIZE] = {
+    {99, 40, 30, 35, 99, 60, 44, 0, 39, 0, 0, 0, 0, 0, 0, 0, 52, 0, 1, 41, 7, 99, 20, 15, 35, 99, 90, 86, 0, 39, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 6, 99, 34, 24, 35, 99, 66, 50, 0, 39, 0, 0, 0, 0, 0, 0, 0, 64, 0, 5, 12, 7, 99, 24, 18, 35, 99, 86, 78, 0, 39, 0, 0, 0, 0, 0, 0, 0, 90, 0, 2, 0, 9, 99, 30, 22, 35, 99, 72, 58, 0, 39, 0, 0, 0, 0, 0, 0, 0, 74, 0, 3, 50, 7, 99, 28, 20, 35, 99, 88, 82, 0, 39, 0, 0, 0, 0, 0, 0, 0, 99, 0, 1, 0, 7, 99, 99, 99, 99, 50, 50, 50, 50, 4, 0, 1, 35, 0, 0, 0, 0, 4, 0, 24, 66, 69, 76, 76, 32, 32, 32, 32, 32, 32},
+    {99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 58, 0, 1, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 62, 0, 4, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 66, 0, 3, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 76, 0, 2, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 84, 0, 1, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 78, 0, 0, 0, 7, 99, 99, 99, 99, 50, 50, 50, 50, 31, 4, 1, 34, 0, 6, 0, 0, 4, 2, 24, 79, 82, 71, 65, 78, 32, 32, 32, 32, 32},
+    {30, 30, 99, 50, 99, 80, 80, 0, 39, 0, 0, 0, 0, 0, 0, 0, 48, 0, 1, 0, 7, 60, 50, 99, 50, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 74, 0, 2, 0, 4, 35, 30, 99, 50, 99, 80, 80, 0, 39, 0, 0, 0, 0, 0, 0, 0, 55, 0, 2, 0, 7, 60, 50, 99, 50, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 84, 0, 1, 0, 10, 40, 30, 99, 50, 99, 85, 85, 0, 39, 0, 0, 0, 0, 0, 0, 0, 62, 0, 1, 0, 7, 60, 50, 99, 50, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 88, 0, 1, 0, 6, 99, 99, 99, 99, 50, 50, 50, 50, 4, 2, 1, 20, 0, 4, 0, 0, 4, 2, 24, 83, 79, 70, 84, 32, 80, 65, 68, 32, 32},
+    {99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 50, 0, 1, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 54, 0, 1, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 58, 0, 3, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 78, 0, 1, 0, 9, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 70, 0, 1, 0, 7, 99, 99, 99, 60, 99, 99, 99, 0, 39, 0, 0, 0, 0, 0, 0, 0, 90, 0, 1, 0, 7, 99, 99, 99, 99, 50, 50, 50, 50, 0, 5, 1, 30, 0, 5, 0, 0, 4, 2, 24, 82, 69, 69, 68, 32, 32, 32, 32, 32, 32},
+};
+#define FM6_NGRIMM 12u
+static const uint8_t FM6_GRIMM[FM6_NGRIMM] = {2, 2, 1, 0, 0, 0, 0, 2, 0, 0, 3, 0};   /* each GR!MM preset's patch */
 
 #define ENGI_FM6 12u             /* engines.c ENGINES[] (append-only) */
 #define FM6_NFAC (FM6_NFACTORY + FM6_NROM)        /* F1..F24: the factory patches */
@@ -231,6 +243,10 @@ static void fm6_track_loaded(const track_t *t)
         if (t->preset < FM6_NFAC)
             fm6_factory(t->preset, pk);
         fm6_unpack(t->preset < FM6_NFAC ? pk : FM6_INIT, v);   /* (past F24: INIT VOICE) */
+        if (t->preset > FM6_NFAC && t->preset <= FM6_NFAC + FM6_NGRIMM) {   /* fork: GR!MM's */
+            memcpy(v, FM6_GRIMM_PATCH[FM6_GRIMM[t->preset - FM6_NFAC - 1u]], FP_SIZE);
+            fm6_sanitize(v);
+        }
         fm6_put_patch(tr, v, 1);
     }
 }
@@ -1205,10 +1221,23 @@ static const preset_t FM6_PRESETS[] = {
     FM6_PR("TUBULAR", 0),
     FM6_PR("INIT VOICE", 0),          /* the DX7's init voice, dry (after F24: the stores keep the
                                                          * factory's numbers) */
+    /* fork: GR!MM's FM sounds (its store.c SND_FACTORY: FROZEN HALL .. SPIDER PLUCK; FM6_GRIMM their patches) */
+    {"FROZEN HALL", {0, 0, 26, 0, 36, 0, 60, 0}, {100, 90, 110, 105}, 0, 0},
+    {"BLACK VELVET", {0, 0, -24, 0, 0, 0, 30, 0}, {95, 90, 115, 100}, 0, 0},
+    {"DEEP WELL", {0, 0, -14, 0, 0, 0, 12, 0}, {95, 90, 120, 100}, 0, 0},
+    {"IRON BELL", {0, 0, 0, 0, 26, 0, 10, 0}, {0, 120, 0, 110}, 0, 0},
+    {"FUNERAL CHIME", {0, 0, 16, 0, -14, 0, 0, 0}, {0, 100, 0, 95}, 0, 0},
+    {"GLASS HARP", {0, 0, 21, 0, -34, 0, 20, 0}, {80, 100, 70, 95}, 0, 0},
+    {"SHRINE", {0, 0, 46, 0, -44, 0, 30, 0}, {0, 70, 0, 70}, 0, 0},
+    {"HOLLOW HYMN", {0, 0, 6, 0, 0, 0, 40, 0}, {85, 90, 115, 95}, 0, 0},
+    {"DEAD HARPSICHRD", {0, 0, -19, 0, -54, 0, 5, 0}, {0, 75, 0, 50}, 0, 0},
+    {"MUSIC BOX", {0, 0, 26, 0, -44, 0, 0, 0}, {0, 75, 0, 60}, 0, 0},
+    {"WAR HORN", {0, 0, 21, 0, 0, 0, 15, 0}, {75, 90, 115, 85}, 0, 0},
+    {"SPIDER PLUCK", {0, 0, -24, 0, -54, 0, 0, 0}, {0, 55, 0, 30}, 0, 0},
 };
 #undef FM6_PR
 _Static_assert(FM6_NROM == 16u, "FM6: the presets name F9..F24");
-_Static_assert(NELEM(FM6_PRESETS) == FM6_NFAC + 1u, "FM6: F1..F24, then INIT VOICE");
+_Static_assert(NELEM(FM6_PRESETS) == FM6_NFAC + 1u + FM6_NGRIMM, "FM6: F1..F24, INIT VOICE, then GR!MM's");
 
 static const engine_t ENG_FM6 = {
     .name = "FM6",

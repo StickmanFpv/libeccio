@@ -80,13 +80,14 @@ _Static_assert(NSTEP <= 128u && NTRK * NPAT <= 64u, "recorded-note identifiers")
 #define ENGI_CHOIR 28u           /* fork: CHOIR, GR!MM's real singers (eng_choir.c) */
 #define ENGI_ENSEMBLE 29u        /* fork: ENSEMBLE, Caravel's string machine (eng_ensemble.c) */
 #define ENGI_DRONE 30u           /* fork: DRONE, Caravel's coupled drone (eng_drone.c) */
-#define NENGINES 31               /* append engines without reusing preset namespaces */
+#define ENGI_VA 31u              /* fork: VA, GR!MM's saws and SUPERSAW (eng_va.c) */
+#define NENGINES 32               /* append engines without reusing preset namespaces */
 #define USER_NATIVE_FM 17u
 #define USER_NATIVE_CZ 18u
 #define USER_NONE 65535u
 #define ENGI_ANALOG 0u           /* retired in 1.2: never selectable (eng_ok), its stored sounds play silent */
 #define ENGI_DIGITAL 1u          /* retired: never selectable (eng_ok), its stored sounds play silent */
-#define NENG_SHOWN (15u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
+#define NENG_SHOWN (16u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
                                                 * layer, the editor, in the display order of engines.c ENGINE_ORDER */
 #define ENGI_SLICE 13u           /* reserved without MELODEE_SLICE: never selectable (eng_ok) */
 #ifdef SMP_USER_SLOTS

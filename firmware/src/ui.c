@@ -1034,6 +1034,7 @@ static void apply_preset_to(track_t *t, uint32_t pi)
     moog_preset_loaded(t, pi);                        /* fork: MOOG's contour */
     voice_preset_loaded(t, pi);                       /* fork: VOICE's movement */
     keys_preset_loaded(t, pi);                        /* fork: KEYS's EG into the ADSR */
+    va_preset_loaded(t, pi);                          /* fork: VA: GR!MM's movement */
     load_end(t);
 }
 

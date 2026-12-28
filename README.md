@@ -23,6 +23,7 @@ test suite; CPU load on the FM-1 is not measured yet. Keep a backup and the offi
 | **CHOIR** | Real singers, GR!MM's choirs: GREGORIAN (six men), NUNS (six women), CATHEDRAL (men and women an octave apart), each note sung by up to six recorded singers with their own drift, vibrato and sway; VOWEL, SPREAD, TONE, BREATH on the main knobs | [GR!MM](https://github.com/GRiMMBIENT/grimm) (its choir TYPEs; the singers' cycles from VocalSet, CC BY 4.0) |
 | **ENSEMBLE** | A string machine with its own ensemble: registers 16' / 8' / 4', MORPH from STRINGS through CHOIR to DARK, a three-tap chorus ensemble; Caravel's 14 sounds | Caravel |
 | **DRONE** | Four sine cells phase-modulating one another along a topology (PAIRS, CHAIN, RING), or, in the CELL topologies, a cell for each key you hold, so a chord grows the network; WIDTH, COUPLE, CHAR, DRIFT, TONE; Caravel's 16 sounds | Caravel |
+| **VA** | GR!MM's saws: SAW, SQUARE (two detuned oscillators) or SUPERSAW (seven saws), a resonant low-pass; GR!MM's dark pads, drones, brass and strings with their slow movement | [GR!MM](https://github.com/GRiMMBIENT/grimm) (Felucca's ANALOG loop, its own SUPERSAW) |
 | **PULSAR** | Big driven drums after SOMA's Pulsar-23, a full kit on the keys (GM map, the first C is the kick): kick and deep kick, snare, second snare, rimshot, clap, closed / pedal / open hats, cymbals, six toms (and congas), cowbell and bells; DROP, a tunable snare, TONE (808 squares to ring-mod to lo-fi digital noise), per-voice grit, a glued bus, SUST for drones, SHAOS for per-hit chaos, SIZE from muffled to thunder; the four decays on the ENV page (kick, snare, metal, toms) | new (original DSP) |
 
 They come first in the sound browser; Melodee's PROPHET, FM6, CZ-1, SID and DRUM follow. The four tracks start as MOOG,
@@ -53,7 +54,7 @@ rate, 32 KB while it is on; one at a time. A new song starts with it (HALL) in t
 already sending to it.
 
 **GRAIN.** GR!MM's granular cloud in the shared FX rack (pick Grain in a slot, raise the tracks' SEND): what you play
-is recorded into a 0.7 s ring and up to eight grains are read back from it, each at its own place and pan. MIX, SIZE
+is recorded into a half-second ring and up to eight grains are read back from it, each at its own place and pan. MIX, SIZE
 (a grain, 10 .. 390 ms), MODE and TONE: DUST (sparse, scattered), CLOUD (GR!MM's cloud), SWARM (dense, wide), UP and
 DOWN (the cloud an octave up or down), BACK (grains backwards) and FREEZE (the ring holds what it has; the grains go on
 from it). Put a MASSIVE after it for GR!MM's grain-into-SPACE.

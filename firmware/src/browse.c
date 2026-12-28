@@ -29,6 +29,7 @@ static const char *const PRESET_CAT[NENGINES] = {
     [ENGI_KEYS] = "KRBBLEFUGPPB",                       /* KEYS */                        /* VOICE: GR!MM's choirs, whispers, a lead, a bass */
     [ENGI_ENSEMBLE] = "SPSPPSPPEPFLSP",                  /* ENSEMBLE: Caravel's strings, choirs, drones, a pulse, a solo */
     [ENGI_DRONE] = "PPPPPPPPPPEPFFFP",                  /* DRONE: drones (PAD), IRON BELLS, noisy ones FX */
+    [ENGI_VA] = "PPPPPRSK",                             /* VA: GR!MM's pads and drones, brass, strings, a lead */
     [ENGI_CHOIR] = "PPPPPPPP",                          /* CHOIR: GR!MM's four, four more */
     [ENGI_PULSAR] = "DDDDDDDDDDDDDD",                           /* PULSAR: kits */
 #if MELODEE_LEGACY_EXTRAS                                /* (retired: PHASE VOICE NOISE) */
@@ -38,7 +39,7 @@ static const char *const PRESET_CAT[NENGINES] = {
 #endif
     [3] = "OLBBBBBBLLLLLLLLPSPPGGKKUUERFFFF",          /* SID */
     [10] = "DDDD",                                      /* DRUM: the kits (808, 909, SID, SID DIGI) */
-    [12] = "KEBRPEGUKRBEEKGSPLUEWEBEO",                 /* FM6, INIT VOICE */
+    [12] = "KEBRPEGUKRBEEKGSPLUEWEBEO" "PPPEEEEPKKRU",     /* FM6, INIT VOICE; fork: GR!MM's twelve */
     [ENGI_CZ] = "ORRRSSSSSUUUBBBBURWSWWWWUKKKKKKKKGGGGGPPPEEEEEDEESSULLLLFDDDEFFFF",   /* INIT TONE, Casio's 64 */
     [ENGI_PROPHET] =                                    /* INIT, Sequential's 200 */
         "OOOKBPROOOGKLPWPOLOUUBEOEGFPOOBOEOOODDDEOOGKSGBPEPPLBROOOOPOKPKOFOSOOEPRODFLFOOEOULWOPBOLOPKFORGLPOBULROOSKOO"
@@ -339,7 +340,7 @@ static uint32_t list_scan(uint32_t m, uint32_t ws, uint32_t wk, uint32_t n, uint
             src = lseg_src(seg);
             init = slot || !len ? 0u : preset_init(src);   /* (an engine's INIT first: FM6's comes after F24) */
             for (i = 0; i < len; i++) {
-                k = (i + init) % len;
+                k = !i ? init : i <= init ? i - 1u : i;   /* fork: INIT, then the rest in order (FM6: F1.., GR!MM's last) */
                 if (slot && (!up_used(k) || up_engine(k)!=eng_vis(seg/2u)))
                     continue;
                 if (!list_keep(m, src, k))
