@@ -5,10 +5,11 @@
 int main(void)
 {
     int bad=0; reset(); up_boot();
-    bad+=check("engine and native collection IDs remain unchanged",NENGINES==22 && ENGI_MIDI==21 && !eng_ok(20) && USER_GENERAL==16 && USER_NATIVE_FM==17 && USER_NATIVE_CZ==18 && ENGI_PROPHET==19 && USER_NATIVE_P5==20);
+    bad+=check("engine and native collection IDs remain unchanged",NENGINES==32 && ENGI_MIDI==21   /* fork: Libeccio's engines appended, 22..31 */ && !eng_ok(20) && USER_GENERAL==16 && USER_NATIVE_FM==17 && USER_NATIVE_CZ==18 && ENGI_PROPHET==19 && USER_NATIVE_P5==20);
     const uint8_t retired[]={2,5,6,7,9,11};
     for(uint32_t j=0;j<NELEM(retired);j++) {
         uint32_t e=retired[j];
+        if(!eng_extra_retired(e))continue;   /* fork: PHASE, WHEEL and NOISE are back (LIBECCIO_PHASE / _WHEEL / _NOISE) */
         bad+=check("retired engine absent from browser and DSP resources",!eng_ok(e) && !ENGINES[e]->npresets && !eng_state_size(e));
         favorite_set(e,3,1);
         set_engine_of(TSEL,e);

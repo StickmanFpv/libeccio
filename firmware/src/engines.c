@@ -20,6 +20,7 @@
 #include "eng_drum.c"           /* DRUM: synthesized 808 circuits (drum_808.c), the 909, a C64's SID (drum_sid.c) */
 #if MELODEE_LEGACY_EXTRAS
 #include "eng_noise.c"
+static void noise_preset_loaded(track_t *t, uint32_t pi) { (void)t; (void)pi; }   /* (fork: Caravel's NOISE's hook) */
 #elif LIBECCIO_NOISE
 #include "eng_noise_cv.c"       /* fork: NOISE, Caravel's (MIT) */
 #endif
