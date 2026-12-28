@@ -931,7 +931,7 @@ static int test_track_count(void)
                  (GLO_SELECT & TRACKS_HIDE) && stage_rows() == 1u && st_row_h() == ST_ROWS_H);
     hold(B_HOME); ui.menu_sel = MI_TRACKS; turn(EN_K1, -1); hold(B_HOME);
     bad += check("  KNOB 1 left: SHOW again", !(GLO_SELECT & TRACKS_HIDE) && stage_rows() == NPART && ui.home);
-    lh_stage = 0;
+    lh_stage = !LIBECCIO_UI;
     bad += check("  no pattern at all: Stage's card shows no pattern pill, no steps (a synth)", stage_seq_idle(0));
     one_note(&trk[0], 3, 60);
     ok = !stage_seq_idle(0);
@@ -5059,6 +5059,10 @@ static int test_libeccio_build(void)
     apply_preset(0);
     go_home();
     frame();
+#if !LIBECCIO_UI
+    bad += check("Libeccio build, Melodee's interface: HOME's knobs the sound's own, SELECT on HOME the BPM",
+                 stage_page()->id[0] != P_MACRO0 && home_select() == HS_BPM);
+#else
     {
         const page_t *sp = stage_page();
         int16_t *vp;
@@ -5074,6 +5078,7 @@ static int test_libeccio_build(void)
     frame();
     PREF_BITS &= (uint8_t)~PREF_ACCEL_OFF;
     bad += check("  KNOB ACCEL OFF: one step a detent", TSEL->p[P_MACRO0] == 6);
+#endif
     {
         int16_t send = TSEL->p[P_FXSEND], cut = TSEL->p[P_E0];
         TSEL->p[P_MACRO0] = 50;
@@ -5099,6 +5104,7 @@ static int test_libeccio_build(void)
     apply_preset(1);
     bad += check("  a new sound: the macros at 0", !TSEL->p[P_MACRO0] && !TSEL->p[P_MACRO0 + 3u]);
     apply_preset(0);
+#if LIBECCIO_UI
     bad += check("SELECT on HOME: SOUND (the LIBRARY)", home_select() == HS_SOUND);
     select_turn(HS_SOUND, 1);
     frame();
@@ -5106,6 +5112,7 @@ static int test_libeccio_build(void)
                  lib_home.on && lib_home.pos == 17u && TSEL->eng_req == ENGI_KEYS);
     frames(300);
     bad += check("  at rest: loaded (FM6's TINE EP)", !lib_home.on && TSEL->eng_req == ENGI_FM6 && TSEL->preset == 0u);
+#endif
     ui_power_on();
     return bad;
 }
@@ -5133,7 +5140,7 @@ static int test_stage_knobs_after_drum(void)
     frames(160);
     bad += check("Stage after DRUM SOUND: the knobs out, not redrawn over the page's cards each frame",
                  stage.out && host_sent == s0 && memcmp(ui.col[0], "DRUM|", 5));
-    lh_stage = 0;
+    lh_stage = !LIBECCIO_UI;
     ui_power_on();
     return bad;
 }
@@ -6006,7 +6013,9 @@ int main(void)
     bad += test_bughunt_ui2();
     bad += test_piano_roll();
     bad += test_fm6_charts();
-    bad += test_libeccio_home();
+#if LIBECCIO_UI
+    bad += test_libeccio_home();                        /* (Libeccio's HOME: only with it on) */
+#endif
     bad += test_library();
     bad += test_pattern_shape();
     bad += test_stage_knobs_after_drum();

@@ -260,7 +260,7 @@ static uint32_t list_saved(void)                            /* the last LIST pic
         return LM_FAV;
     if (list_recent)
         return LM_RECENT;
-    return list_lcat ? list_cat(list_lcat) : list_all_on || LIBECCIO_MELODEE_DEFAULTS ? LM_ALL : LM_LIB;
+    return list_lcat ? list_cat(list_lcat) : list_all_on || LIBECCIO_MELODEE_DEFAULTS || !LIBECCIO_UI ? LM_ALL : LM_LIB;
 }
 static uint32_t trk_list(uint32_t t)                        /* the LIST track t browses */
 {

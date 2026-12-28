@@ -26,7 +26,7 @@ static struct {
 } lh;
 
 static void lh_reset(void) { memset(&lh, 0, sizeof lh); }
-static uint8_t lh_stage;                                /* 1: Melodee's Stage instead (its tests) */
+static uint8_t lh_stage = !LIBECCIO_UI;                 /* 1: Melodee's Stage (LIBECCIO_UI 0: always; its tests) */
 
 /* the slots shown: the tracks (not the selected) with a channel, by channel; n of them */
 static uint32_t lh_slots(uint32_t *k)

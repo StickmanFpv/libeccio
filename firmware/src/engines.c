@@ -251,6 +251,12 @@ static const uint8_t TRK_DEF_MELODEE[NPART][2] = {{ENGI_PROPHET, 1}, {ENGI_FM6, 
 #ifndef LIBECCIO_MELODEE_DEFAULTS
 #define LIBECCIO_MELODEE_DEFAULTS 0
 #endif
+/* fork: LIBECCIO_UI 1: Libeccio's own HOME (the part card, the macros on its knobs, SELECT turning the LIBRARY, the
+ * LIBRARY first in LIST, a knob's range in about 24 detents). 0 (the default, since 2026-12): Melodee's interface as it
+ * was; the engines, the sounds, the MIDI slots, the LIBRARY (a LIST) and the pattern tools stay */
+#ifndef LIBECCIO_UI
+#define LIBECCIO_UI 0
+#endif
 #if LIBECCIO_MELODEE_DEFAULTS
 #define TRK_DEF TRK_DEF_MELODEE
 #else

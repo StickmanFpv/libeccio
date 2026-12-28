@@ -1154,7 +1154,7 @@ static void edit_param(uint32_t slot, int32_t steps)
     } else {
         v = d->fmt != F_ENUM && sweep_param(d) && d->max - d->min > 24 ? accel_sweep(EN_K1 + slot, steps)
                                                                         : accel(EN_K1 + slot, steps, desc_range(d));
-#if !LIBECCIO_MELODEE_DEFAULTS
+#if !LIBECCIO_MELODEE_DEFAULTS && LIBECCIO_UI
         /* fork: a little turn, a lot (the feel of a soft synth's knobs): the whole range in about 24 detents, one turn,
          * the same speed however fast; the engines and the macros glide between the steps. KNOB ACCEL OFF (the
          * menu) and MIDI-driven knobs: one step a detent, for fine placing */

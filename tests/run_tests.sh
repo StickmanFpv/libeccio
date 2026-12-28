@@ -390,7 +390,9 @@ if core && [ $TABLES = 1 ]; then
     t "UI: sounds keep steps, undo, recording, MIDI overflow, pending saves, panel recovery, drum grid, song chain, MONO gray" \
         ui_test -DMELODEE_USB_AUDIO=1 $FW
     t "Libeccio: HOME's macros, a lot a detent, the LIBRARY on SELECT (its own build)" \
-        ui_libeccio:ui_test -DMELODEE_USB_AUDIO=1 -DLIBECCIO_MELODEE_DEFAULTS=0 $FW
+        ui_libeccio:ui_test -DMELODEE_USB_AUDIO=1 -DLIBECCIO_MELODEE_DEFAULTS=0 -DLIBECCIO_UI=1 $FW
+    t "Libeccio: its own build with Melodee's interface (the default): HOME's knobs the sound's, SELECT the BPM" \
+        ui_libmel:ui_test -DMELODEE_USB_AUDIO=1 -DLIBECCIO_MELODEE_DEFAULTS=0 $FW
     t "Prophet: all native tone knobs through the panel and sound engine" prophet_knob_test -O2 -DMELODEE_USB_AUDIO=1 $FW
     t "Sound designer: native recipes, dependencies, compare, discard and save" designer_test -O2 -DMELODEE_USB_AUDIO=1 $FW
     t "Sequencer: tied length/move/delete, eight-level undo/redo, MIDI step entry and playing-step recording" seq_edit_test \
