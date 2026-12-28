@@ -31,13 +31,14 @@ static const char *const PRESET_CAT[NENGINES] = {
     [ENGI_DRONE] = "PPPPPPPPPPEPFFFP",                  /* DRONE: drones (PAD), IRON BELLS, noisy ones FX */
     [ENGI_VA] = "PPPPPRSK",                             /* VA: GR!MM's pads and drones, brass, strings, a lead */
 #if !MELODEE_LEGACY_EXTRAS
+    [2] = "RGSLEUPKLK",                                 /* fork: PHASE (its six, GR!MM's four) */
     [11] = "PPPPFFFPFFFP",                              /* fork: NOISE, Caravel's (its categories) */
 #endif
     [7] = "GGGGGPGG",                                   /* fork: WHEEL (its five, GR!MM's three) */
     [ENGI_CHOIR] = "PPPPPPPP",                          /* CHOIR: GR!MM's four, four more */
     [ENGI_PULSAR] = "DDDDDDDDDDDDDD",                           /* PULSAR: kits */
 #if MELODEE_LEGACY_EXTRAS                                /* (retired: PHASE VOICE NOISE) */
-    [2] = "RGSLEU",                                     /* PHASE: BRASS ORGAN STRING RESO BELL WIRE */
+    [2] = "RGSLEUPKLK",                                 /* PHASE: BRASS ORGAN STRING RESO BELL WIRE; fork: GR!MM's four */
     [5] = "PLBF",                                       /* VOICE: CHOIR AAH, VOX LEAD, WOW BASS, WHISPER */
     [11] = "FFFF",                                      /* NOISE */
 #endif

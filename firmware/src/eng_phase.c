@@ -339,6 +339,11 @@ static const preset_t PHASE_PRESETS[] = {
     {"RESO", {5, 0, 60, 60, 0, 0, 0, 0}, {0, 70, 30, 60}, 0, 0},
     {"BELL", {6, 0, 80, 50, 0, 0, 0, 0}, {0, 95, 0, 90}, 0, 0},
     {"WIRE", {4, 7, 70, 40, 7, 0, 0, 0}, {10, 80, 80, 60}, 0, 0},
+    /* fork: GR!MM's PHASE sounds (its store.c SND_FACTORY: WAVE, WAVE2, DCW, DETUNE; GR!MM's PHASE is this engine) */
+    {"LAST LIGHT", {5, 0, 60, 0, 8, 0, 0, 0}, {110, 100, 120, 100}, 0, 0},
+    {"CATHEDRAL KEYS", {3, 0, 30, 0, 6, 0, 0, 0}, {0, 105, 20, 80}, 0, 0},
+    {"WRAITH", {6, 0, 90, 0, 0, 0, 0, 0}, {30, 90, 110, 80}, 0, 0},
+    {"CANDLE", {3, 0, 40, 0, 4, 0, 0, 0}, {80, 90, 70, 80}, 0, 0},
 };
 
 static const engine_t ENG_PHASE = {

@@ -27,11 +27,12 @@ test suite; CPU load on the FM-1 is not measured yet. Keep a backup and the offi
 | **VA** | GR!MM's saws: SAW, SQUARE (two detuned oscillators) or SUPERSAW (seven saws), a resonant low-pass; GR!MM's dark pads, drones, brass and strings with their slow movement | [GR!MM](https://github.com/GRiMMBIENT/grimm) (Felucca's ANALOG loop, its own SUPERSAW) |
 | **WHEEL** | Melodee's retired tonewheel organ back (Felucca's, the organ GR!MM's WHEEL is): 16 drawbar registrations, percussion, click, drive, the rotary; with GR!MM's TOMB HUM, FUNERAL ORGAN and CHAPEL | Felucca, [GR!MM](https://github.com/GRiMMBIENT/grimm) |
 | **NOISE** | Caravel's NOISE (Felucca's, made rougher): analog noise, dust, shift registers and metallic register tones through a resonant filter, DIRT folding and crushing it; Caravel's 12 drones and textures. Melodee's retired NOISE sounds play again | Caravel (MIT) |
+| **PHASE** | Melodee's retired phase-distortion engine back (Felucca's CrispyZebra core, as GR!MM's PHASE is), with GR!MM's LAST LIGHT, CATHEDRAL KEYS, WRAITH and CANDLE | Felucca, [GR!MM](https://github.com/GRiMMBIENT/grimm) |
 | **PULSAR** | Big driven drums after SOMA's Pulsar-23, a full kit on the keys (GM map, the first C is the kick): kick and deep kick, snare, second snare, rimshot, clap, closed / pedal / open hats, cymbals, six toms (and congas), cowbell and bells; DROP, a tunable snare, TONE (808 squares to ring-mod to lo-fi digital noise), per-voice grit, a glued bus, SUST for drones, SHAOS for per-hit chaos, SIZE from muffled to thunder; the four decays on the ENV page (kick, snare, metal, toms) | new (original DSP) |
 
 They come first in the sound browser; Melodee's PROPHET, FM6, CZ-1, SID and DRUM follow. The four tracks start as MOOG,
 SEM, HADES and PULSAR. FM6 also has GR!MM's four FM patches and its twelve FM sounds (FROZEN HALL .. SPIDER PLUCK)
-after INIT VOICE; VOICE has GR!MM's sung voices, CHOIR its choirs, VA its saws and WHEEL its organs: 33 of GR!MM's 44 factory sounds (not its PHYS and PHASE ones).
+after INIT VOICE; VOICE has GR!MM's sung voices, CHOIR its choirs, VA its saws, WHEEL its organs and PHASE its phase-distortion sounds: 37 of GR!MM's 44 factory sounds (not its seven PHYS ones).
 
 **Interface: Melodee's own.** HOME, the knobs, the browser and the menus are Melodee's as they were (its README:
 docs/MELODEE_README.md). Libeccio's own home screen and macros (below) are still in the code, off: a build with

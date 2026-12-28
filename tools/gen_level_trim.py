@@ -10,7 +10,7 @@ and writes firmware/src/level_trim.h: a gain per engine and factory sound that b
 """
 import json, math, statistics, sys
 
-ENG = {'SID': 3, 'DRUM': 10, 'FM6': 12, 'CZ': 15, 'PROPHET': 19, 'SEM': 22, 'HADES': 23, 'MOOG': 24, 'PULSAR': 25, 'VOICE': 26, 'KEYS': 27, 'CHOIR': 28, 'ENSEMBLE': 29, 'DRONE': 30, 'VA': 31, 'WHEEL': 7, 'NOISE': 11}
+ENG = {'SID': 3, 'DRUM': 10, 'FM6': 12, 'CZ': 15, 'PROPHET': 19, 'SEM': 22, 'HADES': 23, 'MOOG': 24, 'PULSAR': 25, 'VOICE': 26, 'KEYS': 27, 'CHOIR': 28, 'ENSEMBLE': 29, 'DRONE': 30, 'VA': 31, 'WHEEL': 7, 'NOISE': 11, 'PHASE': 2}
 DRUMS = {'DRUM', 'PULSAR'}
 KIT_LIFT = 2.0                                   # dB: the kits a little above the synths
 MAX_CUT, MAX_BOOST = 12.0, 12.0                   # dB
