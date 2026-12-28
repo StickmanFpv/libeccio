@@ -20,6 +20,7 @@ static const struct { uint8_t eng, id[2], w[2]; } MACRO_BITE[] = {
     {ENGI_KEYS, {P_E1, 0}, {64, 0}},
     {ENGI_VOICE, {P_E2, 0}, {64, 0}},
     {ENGI_CHOIR, {P_E3, 0}, {64, 0}},
+    {ENGI_ENSEMBLE, {P_E6, 0}, {64, 0}},
     {ENGI_PULSAR, {P_E6, P_E4}, {64, 24}},
 };
 

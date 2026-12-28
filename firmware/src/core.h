@@ -78,13 +78,14 @@ _Static_assert(NSTEP <= 128u && NTRK * NPAT <= 64u, "recorded-note identifiers")
 #define ENGI_VOICE 26u           /* fork: VOICE, GR!MM's (eng_voice.c; Melodee's retired VOICE stays 5) */
 #define ENGI_KEYS 27u            /* fork: KEYS, after the Volca Keys (eng_keys.c) */
 #define ENGI_CHOIR 28u           /* fork: CHOIR, GR!MM's real singers (eng_choir.c) */
-#define NENGINES 29               /* append engines without reusing preset namespaces */
+#define ENGI_ENSEMBLE 29u        /* fork: ENSEMBLE, Caravel's string machine (eng_ensemble.c) */
+#define NENGINES 30               /* append engines without reusing preset namespaces */
 #define USER_NATIVE_FM 17u
 #define USER_NATIVE_CZ 18u
 #define USER_NONE 65535u
 #define ENGI_ANALOG 0u           /* retired in 1.2: never selectable (eng_ok), its stored sounds play silent */
 #define ENGI_DIGITAL 1u          /* retired: never selectable (eng_ok), its stored sounds play silent */
-#define NENG_SHOWN (13u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
+#define NENG_SHOWN (14u + MELODEE_SLICE + 6u * MELODEE_LEGACY_EXTRAS)   /* the engines one can pick: PRESETS, the EDIT
                                                 * layer, the editor, in the display order of engines.c ENGINE_ORDER */
 #define ENGI_SLICE 13u           /* reserved without MELODEE_SLICE: never selectable (eng_ok) */
 #ifdef SMP_USER_SLOTS
@@ -150,12 +151,12 @@ enum {                          /* per-track parameters */
 #define FX_SLOTS 3u
 #define FX_PARAMS 4u
 /* Append-only effect IDs; shared pickers leave MIDI-only IDs empty. */
-enum { FX_OFF, FX_PHASER, FX_WIDTH, FX_FORMANT, FX_TAPE, FX_SPIT, FX_ECHO, FX_ROOM, FX_REVERB, FX_CHORUS, FX_AUDIO_COUNT, FX_MIDIVERB = FX_AUDIO_COUNT, FX_MIDIDELAY, FX_SOFT, FX_HARD, FX_FOLD, FX_FUZZ, FX_CRUSH, FX_FLANGER, FX_PEDAL_PHASER, FX_PEDAL_CHORUS, FX_MASSIVE, FX_COUNT };   /* fork: MASSIVE (fx_massive.h) */
+enum { FX_OFF, FX_PHASER, FX_WIDTH, FX_FORMANT, FX_TAPE, FX_SPIT, FX_ECHO, FX_ROOM, FX_REVERB, FX_CHORUS, FX_AUDIO_COUNT, FX_MIDIVERB = FX_AUDIO_COUNT, FX_MIDIDELAY, FX_SOFT, FX_HARD, FX_FOLD, FX_FUZZ, FX_CRUSH, FX_FLANGER, FX_PEDAL_PHASER, FX_PEDAL_CHORUS, FX_MASSIVE, FX_GRAIN, FX_COUNT };   /* fork: MASSIVE (fx_massive.h), GRAIN (fx_grain.h) */
 /* Slot 6 stays retired. Slot 8 is the SLOOP reverb replacement. */
 static int fx_retired(int32_t type) { return type == FX_ECHO; }
 static int fx_sloop_type(int32_t t){return t>=FX_SOFT && t<=FX_PEDAL_CHORUS;}
 static int fx_sloop_swept(int32_t t){return t>=FX_FLANGER && t<=FX_PEDAL_CHORUS;}
-static int fx_third_control(int32_t t){return fx_sloop_swept(t) || t==FX_ROOM || t==FX_REVERB || t==FX_MASSIVE;}
+static int fx_third_control(int32_t t){return fx_sloop_swept(t) || t==FX_ROOM || t==FX_REVERB || t==FX_MASSIVE || t==FX_GRAIN;}
 static int fx_is_midi(int32_t type) { return type == FX_MIDIVERB || type == FX_MIDIDELAY; }
 #define FX_CHAIN_COUNT 1u /* the shared rack only; tracks retain note-effect controls */
 #define FX_STATE_COUNT (FX_CHAIN_COUNT*FX_SLOTS)
@@ -166,7 +167,7 @@ static void track_fx_normalize(int16_t *p)
     for(uint32_t slot=0;slot<FX_SLOTS;slot++)p[P_FXTYPE+slot*FX_PARAMS]=(int16_t)fx_track_type(p[P_FXTYPE+slot*FX_PARAMS]);
 }
 static int param_fx_tone(uint32_t id) { return id>=P_FXTONE && id<=P_FX3TONE; }
-static int fx_has_tone(int32_t type) { return type==FX_ROOM || type==FX_REVERB || type==FX_MASSIVE; }   /* fx.c FX_ECHO, FX_ROOM, FX_REVERB */
+static int fx_has_tone(int32_t type) { return type==FX_ROOM || type==FX_REVERB || type==FX_MASSIVE || type==FX_GRAIN; }   /* fx.c FX_ECHO, FX_ROOM, FX_REVERB */
 static int param_fx(uint32_t id) { return (id>=P_FXTYPE && id<=P_FX3CHAR) || param_fx_tone(id); }
 /* TONE -63..63 -> the cut it sets (Hz), 0 = FULL (none but the effect's own floor, fx_floor_hz): below 0 a high cut,
  * 2640 Hz at -1 down to 120 Hz at -63; above 0 a low cut, 150 Hz at 1 up to 1280 Hz at 63 (squared: fine steps where
@@ -221,18 +222,24 @@ static void shared_fx_normalize(int16_t *g)
         if(fx_retired(*type) || fx_is_midi(*type)) *type=FX_OFF;
         if(*type==FX_REVERB){if(reverb)*type=FX_OFF;else reverb=1;}
         if(*type==FX_MASSIVE){if(reverb&2u)*type=FX_OFF;else reverb|=2u;}   /* fork: one MASSIVE too */
+        if(*type==FX_GRAIN){if(reverb&4u)*type=FX_OFF;else reverb|=4u;}     /* fork: one GRAIN */
     }
 }
+#define GE_NMODE 7u                     /* fork: GRAIN's modes (params.c N_GRAIN, fx_grain.h GE_MODE) */
 #define MV_NMODE 8u                     /* fork: MASSIVE's modes (params.c N_MASSIVE, fx_massive.h MV_MODE) */
 static void shared_fx_select(int16_t *g,uint32_t slot,int32_t type)
 {
     int16_t was=g[G_MFXTYPE+slot*FX_PARAMS];
-    if(type==FX_REVERB || type==FX_MASSIVE)for(uint32_t k=0;k<FX_SLOTS;k++)
+    if(type==FX_REVERB || type==FX_MASSIVE || type==FX_GRAIN)for(uint32_t k=0;k<FX_SLOTS;k++)
         if(k!=slot && g[G_MFXTYPE+k*FX_PARAMS]==type)g[G_MFXTYPE+k*FX_PARAMS]=FX_OFF;
     g[G_MFXTYPE+slot*FX_PARAMS]=(int16_t)type;
     if(type==FX_MASSIVE && was!=FX_MASSIVE){   /* fork: MASSIVE starts as a HALL of a fair SIZE (CHAR is its MODE) */
         g[G_MFXCHAR+slot*FX_PARAMS]=0;
         g[G_MFXRATE+slot*FX_PARAMS]=72;
+    }
+    if(type==FX_GRAIN && was!=FX_GRAIN){       /* fork: GRAIN starts as a CLOUD of grains about 100 ms long */
+        g[G_MFXCHAR+slot*FX_PARAMS]=1;
+        g[G_MFXRATE+slot*FX_PARAMS]=80;
     }
     shared_fx_normalize(g);
 }
@@ -544,6 +551,8 @@ static track_t trk[NTRK];        /* the instrument: four parts, then the MIDI-on
  * IN goes by these instead of ROUT, and channels without a slot play the selected track (the scratch). Projects keep
  * them in each track's P_SLOTCH as 100 + channel (an old project's inert value there reads as none) */
 #define P_SLOTCH P_RESERVED48
+#define P_MACROMARK P_RESERVED47  /* fork: a project's track: 77 = its macros saved (P_MACRO0..3, as they are) */
+#define MACRO_MARK 77
 #define P_MACRO0 P_RESERVED33      /* fork: the four macros TONE BITE SHAPE SPACE, -64..63, 0 = the sound as made (macros.c) */
 static void macro_store(track_t *t, uint32_t id, int16_t v);   /* fork: macros.c */
 static uint8_t slot_ch[NTRK];

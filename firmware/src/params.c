@@ -11,17 +11,18 @@ static const char *const N_RECQ[] = {"OFF", "1/4", "1/8", "1/16", "1/32", "8T", 
 static const char *const N_LTRIG[] = {"NOTE", "FREE"};
 static const char *const N_LPOL[] = {"BI", "UNI"};
 /* SOFT .. FUZZ are one DRIVE, their SHAPE on KNOB 4 (N_SHAPE) */
-static const char *const N_FX[] = {"OFF", "PHASER", "WIDTH", "FORMANT", "TAPE", "SPIT", "", "ROOM", "REVERB", "CHORUS", "NOTE TAIL", "NOTE ECHO", "DRIVE", "DRIVE", "DRIVE", "DRIVE", "CRUSH", "FLANGER", "PEDAL PHASER", "PEDAL CHORUS", "MASSIVE"};
+static const char *const N_FX[] = {"OFF", "PHASER", "WIDTH", "FORMANT", "TAPE", "SPIT", "", "ROOM", "REVERB", "CHORUS", "NOTE TAIL", "NOTE ECHO", "DRIVE", "DRIVE", "DRIVE", "DRIVE", "CRUSH", "FLANGER", "PEDAL PHASER", "PEDAL CHORUS", "MASSIVE", "GRAIN"};
 static const char *const N_MASSIVE[MV_NMODE] = {"HALL", "NAVE", "SPACE", "ECHO", "CLOUD", "DEEP", "RISE", "DIVE"};   /* hall, cathedral, space, echoes, nebula,
                                                                     * underwater, shimmer up (the NTS-1's RISER), down */
-static const char *const N_NOTE_FX[FX_COUNT] = {"OFF", "", "", "", "", "", "", "", "", "", "NOTE TAIL", "NOTE ECHO", "", "", "", "", "", "", "", "", ""};
-static const char *const N_AUDIO_FX[] = {"OFF", "PHASER", "WIDTH", "FORMANT", "TAPE", "SPIT", "", "ROOM", "REVERB", "CHORUS", "", "", "DRIVE", "DRIVE", "DRIVE", "DRIVE", "CRUSH", "FLANGER", "PEDAL PHASER", "PEDAL CHORUS", "MASSIVE"};
+static const char *const N_NOTE_FX[FX_COUNT] = {"OFF", "", "", "", "", "", "", "", "", "", "NOTE TAIL", "NOTE ECHO", "", "", "", "", "", "", "", "", "", ""};
+static const char *const N_GRAIN[GE_NMODE] = {"DUST", "CLOUD", "SWARM", "UP", "DOWN", "BACK", "FREEZE"};   /* fork: GRAIN's modes */
+static const char *const N_AUDIO_FX[] = {"OFF", "PHASER", "WIDTH", "FORMANT", "TAPE", "SPIT", "", "ROOM", "REVERB", "CHORUS", "", "", "DRIVE", "DRIVE", "DRIVE", "DRIVE", "CRUSH", "FLANGER", "PEDAL PHASER", "PEDAL CHORUS", "MASSIVE", "GRAIN"};
 static const char *const N_SHAPE[FX_FUZZ + 1u] = {[FX_SOFT] = "SOFT", [FX_HARD] = "HARD", [FX_FOLD] = "FOLD", [FX_FUZZ] = "FUZZ"};
 /* the effects as the picker and the list give them (README "FX rack"), in families: Space, Motion, Dirt, Colour,
  * Notes (the track's racks only: the last two); DRIVE stands for SOFT .. FUZZ. The stored IDs keep their numbers */
-static const uint8_t FX_ORDER[] = {FX_OFF, FX_ROOM, FX_REVERB, FX_MASSIVE, FX_WIDTH, FX_PHASER, FX_CHORUS, FX_FLANGER, FX_PEDAL_PHASER,
+static const uint8_t FX_ORDER[] = {FX_OFF, FX_ROOM, FX_REVERB, FX_MASSIVE, FX_GRAIN, FX_WIDTH, FX_PHASER, FX_CHORUS, FX_FLANGER, FX_PEDAL_PHASER,
                                    FX_PEDAL_CHORUS, FX_SOFT, FX_CRUSH, FX_FORMANT, FX_TAPE, FX_SPIT, FX_MIDIDELAY, FX_MIDIVERB};
-static const uint8_t FX_FAM_FIRST[] = {0, 1, 5, 10, 12, 15, 17};   /* each family's first place in FX_ORDER */
+static const uint8_t FX_FAM_FIRST[] = {0, 1, 6, 11, 13, 16, 18};   /* each family's first place in FX_ORDER */
 static const char *const FX_FAM_NAME[] = {"Off", "Space", "Motion", "Dirt", "Colour", "Notes"};
 enum { FXF_OFF, FXF_SPACE, FXF_MOTION, FXF_DIRT, FXF_COLOUR, FXF_NOTES };
 static int fx_names(const param_desc_t *d) { return d->names == N_FX || d->names == N_AUDIO_FX; }
@@ -96,7 +97,7 @@ static const char *const N_MSRC[] = {"OFF", "LFO", "ENV", "VEL", "KEY", "RAND", 
 static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN", "", "", "", "", "RATE",
                                      "VIB", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "DEPTH"};
 static const char *const N_ENGNAME[] = {"-", "-", MELODEE_LEGACY_EXTRAS ? "PHASE" : "-", "SID", "-", MELODEE_LEGACY_EXTRAS ? "VOICE" : "-", MELODEE_LEGACY_EXTRAS ? "TRIO" : "-", MELODEE_LEGACY_EXTRAS ? "WHEEL" : "-", "-", MELODEE_LEGACY_EXTRAS ? "PHYS" : "-",
-                                             "DRUM", MELODEE_LEGACY_EXTRAS ? "NOISE" : "-", "FM6", MELODEE_SLICE ? "SLICE" : "-", "-", "CZ-1", "-", "-", "-", "PROPHET", "-", "MIDI Track", "SEM", "HADES", "MOOG", "PULSAR", "VOICE", "KEYS", "CHOIR"};
+                                             "DRUM", MELODEE_LEGACY_EXTRAS ? "NOISE" : "-", "FM6", MELODEE_SLICE ? "SLICE" : "-", "-", "CZ-1", "-", "-", "-", "PROPHET", "-", "MIDI Track", "SEM", "HADES", "MOOG", "PULSAR", "VOICE", "KEYS", "CHOIR", "ENSEMB"};
 
 #define PD(l, f, mn, mx, df) {l, f, mn, mx, df, 0, 0}
 #define PE(l, n, df) {l, F_ENUM, 0, (int16_t)(sizeof(n) / sizeof(n[0]) - 1), df, n, 0}
@@ -339,6 +340,7 @@ static const param_desc_t *global_desc(uint32_t id)
         if(fx_sloop_type(type))return fx_pedal_desc(type,id-base,&GP[id]);
         if(id-base==3u)d.label=character[type];else if(type>=6u && type<=8u){d.label=type==6u?"TIME":"SIZE";d.fmt=F_PCT;}
         if(type==FX_MASSIVE){if(id-base==3u){d.fmt=F_ENUM;d.names=N_MASSIVE;d.min=0;d.max=MV_NMODE-1;}else{d.label="SIZE";d.fmt=F_PCT;}}   /* fork */
+        if(type==FX_GRAIN){if(id-base==3u){d.label="MODE";d.fmt=F_ENUM;d.names=N_GRAIN;d.min=0;d.max=GE_NMODE-1;}else{d.label="SIZE";d.fmt=F_PCT;}}   /* fork */
         return &d;
     }
     return &GP[id];
@@ -383,6 +385,7 @@ static const param_desc_t *track_desc(const track_t *t, uint32_t id)
         if(id-base==3u)fx_desc.label=character[type];
         else if(type>=6u && type<=8u){fx_desc.label=type==6u?"TIME":"SIZE";fx_desc.fmt=F_PCT;}
         if(type==FX_MASSIVE){if(id-base==3u){fx_desc.fmt=F_ENUM;fx_desc.names=N_MASSIVE;fx_desc.min=0;fx_desc.max=MV_NMODE-1;}else{fx_desc.label="SIZE";fx_desc.fmt=F_PCT;}}   /* fork */
+        if(type==FX_GRAIN){if(id-base==3u){fx_desc.label="MODE";fx_desc.fmt=F_ENUM;fx_desc.names=N_GRAIN;fx_desc.min=0;fx_desc.max=GE_NMODE-1;}else{fx_desc.label="SIZE";fx_desc.fmt=F_PCT;}}   /* fork */
         return &fx_desc;
     }
     if (t->eng_req == 2u && id >= P_FM1_ATK && id <= P_FM4_LEVEL)

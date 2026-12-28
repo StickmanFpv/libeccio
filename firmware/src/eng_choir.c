@@ -13,8 +13,8 @@
  *   VIB     the vibrato, x0 .. x2 of GR!MM's (64: as set)
  *   DRIFT   the slow wander of each singer's pitch, x0 .. x2 (64: as set)
  *   SING    singers a note, 2 .. 6 (fewer: lighter on the voice budget, a smaller choir)
- * Port notes: GR!MM's four sizes a cycle (band-limited for higher notes) are drawn at power-on from the largest
- * (ch_tables_init: the first 64, 32, 16, 8 harmonics), into RAM: half the flash, and RAM is quicker to read.
+ * Port notes: GR!MM's four sizes a cycle (band-limited for higher notes) are drawn at power-on from the harmonics
+ * they are made of (ch_tables_init; choir_tables.h: 4.6 KB of flash instead of 28.8), into RAM, quicker to read.
  * A voice slot's choir state lives beside the voices (ch_vs, in the pool). */
 #include "choir_tables.h"
 
@@ -47,44 +47,35 @@ typedef struct {
 static ch_vs_t ch_vs[NPART * NVOICE + 1u] __attribute__((section(".pool")));
 static int32_t ch_nz = 0x3C6EF372;
 
-/* the three smaller sizes of every cycle from its largest: its first 64 harmonics measured (a DFT), the first 32,
- * 16, 8 drawn again at 128, 64, 32 samples (as GR!MM's tool draws them, within one step). Main loop, once (~1.3 M
- * multiplies) */
+/* every cycle at its four sizes (256, 128, 64, 32 samples: the first 64, 32, 16, 8 harmonics), drawn from its
+ * harmonics' strengths and its singer's phases (choir_tables.h), at GR!MM's level (8 bits). Once, from the main loop
+ * at power-on (~1.3 M sines) */
 static void ch_tables_init(void)
 {
-    static int32_t re[33], im[33];
-    uint32_t c, k, i, sz, lv;
+    static float amp[64];
+    uint32_t w, sg, z, vw, k, i, lv;
     if (ch_ready)
         return;
-    for (c = 0; c < 60u; c++) {
-        const int8_t *x = &CH_T256[0][0][0][0][0] + c * 256u;
-        int8_t *y = &ch_t[0][0][0][0][0] + c * CHR_LEN;
-        int32_t dc = 0;
-        for (i = 0; i < 256u; i++)
-            y[i] = x[i], dc += x[i];
-        for (k = 1; k <= 32u; k++) {                    /* (the smaller sizes need the first 32) */
-            int32_t a = 0, b = 0;
-            for (i = 0; i < 256u; i++) {
-                uint32_t ph = (uint32_t)(k * i) << 24;
-                a += x[i] * sine_i(ph + 0x40000000u);
-                b += x[i] * sine_i(ph);
-            }
-            re[k] = a, im[k] = b;                       /* x 128 x 32768 (cos, sin) */
-        }
-        for (lv = 1; lv < 4u; lv++) {
-            sz = 256u >> lv;
-            for (i = 0; i < sz; i++) {
-                int64_t s = (int64_t)dc << 15;          /* (x 256 x 32768: the mean) */
-                int32_t v;
-                for (k = 1; k <= sz / 4u; k++) {
-                    uint32_t ph = (uint32_t)(((uint64_t)k * i << 32) / sz);
-                    s += ((int64_t)re[k] * sine_i(ph + 0x40000000u) + (int64_t)im[k] * sine_i(ph)) >> 14;   /* (x 2) */
+    for (w = 0; w < 2u; w++)
+        for (sg = 0; sg < 3u; sg++)
+            for (z = 0; z < 2u; z++)
+                for (vw = 0; vw < 5u; vw++) {
+                    const uint8_t *mc = CH_MAG[w][sg][z][vw], *pc = CH_PH[w][sg][z];
+                    int8_t *y = ch_t[w][sg][z][vw];
+                    for (k = 0; k < 64u; k++)
+                        amp[k] = mc[k] ? CH_MAGMAX * fm_exp2f(((float)mc[k] - 255.0f) / 16.0f) / 32768.0f : 0.0f;
+                    for (lv = 0; lv < 4u; lv++) {
+                        uint32_t sz = 256u >> lv, nh = sz / 4u;
+                        for (i = 0; i < sz; i++) {
+                            float a = 0.0f;
+                            for (k = 0; k < nh; k++) {   /* cos(2 pi (k + 1) i / sz + phase) */
+                                uint32_t ph = (uint32_t)(((uint64_t)(k + 1u) * i << 32) / sz) + ((uint32_t)pc[k] << 24);
+                                a += amp[k] * (float)sine_i(ph + 0x40000000u);
+                            }
+                            y[CHR_OFF[lv] + i] = (int8_t)clamp((int32_t)(a + (a >= 0.0f ? 0.5f : -0.5f)), -127, 127);
+                        }
+                    }
                 }
-                v = (int32_t)((s + (s >= 0 ? (1 << 22) : -(1 << 22))) / (256 * 32768));
-                y[CHR_OFF[lv] + i] = (int8_t)clamp(v, -127, 127);
-            }
-        }
-    }
     ch_ready = 1;
 }
 

@@ -27,6 +27,7 @@ static const char *const PRESET_CAT[NENGINES] = {
     [ENGI_MOOG] = "BBLLRPWULBPL",                       /* MOOG */
     [ENGI_VOICE] = "PPFPFFLBLP",
     [ENGI_KEYS] = "KRBBLEFUGPPB",                       /* KEYS */                        /* VOICE: GR!MM's choirs, whispers, a lead, a bass */
+    [ENGI_ENSEMBLE] = "SPSPPSPPEPFLSP",                  /* ENSEMBLE: Caravel's strings, choirs, drones, a pulse, a solo */
     [ENGI_CHOIR] = "PPPPPPPP",                          /* CHOIR: GR!MM's four, four more */
     [ENGI_PULSAR] = "DDDDDDDDDDDDDD",                           /* PULSAR: kits */
 #if MELODEE_LEGACY_EXTRAS                                /* (retired: PHASE VOICE NOISE) */

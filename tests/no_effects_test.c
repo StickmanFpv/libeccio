@@ -32,7 +32,7 @@ int main(void)
     assert(render_hash(0)==render_hash(1));
     ui_power_on();project_t old;project_capture(&old);
     for(uint32_t k=0;k<NPART;k++){
-        old.t[k].p[P_RESERVED33]=127;old.t[k].p[P_RESERVED45]=2;
+        old.t[k].p[P_RESERVED33]=127;old.t[k].p[P_RESERVED45]=2;old.t[k].p[P_MACROMARK]=0;   /* fork: an older song: no macros marked */
         old.t[k].step[0]=(step_t){{60,64,67},3,ST_NOTE,0,100};
     }
     for(uint32_t i=0;i<G_COUNT;i++)if(global_reserved(i))old.g[i]=127;
