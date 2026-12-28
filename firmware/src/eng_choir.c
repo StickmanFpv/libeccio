@@ -14,12 +14,12 @@
  *   DRIFT   the slow wander of each singer's pitch, x0 .. x2 (64: as set)
  *   SING    singers a note, 2 .. 6 (fewer: lighter on the voice budget, a smaller choir)
  * Port notes: GR!MM's four sizes a cycle (band-limited for higher notes) are drawn at power-on from the harmonics
- * they are made of (ch_tables_init; choir_tables.h: 4.6 KB of flash instead of 28.8), into RAM, quicker to read.
+ * they are made of (ch_tables_init; choir_tables.h: 4.6 KB of flash instead of 28.8), into RAM, quicker to read; the
+ * largest size only for the men's lower note (ch_t0: RAM).
  * A voice's choir state is the part's engine state (ch_part_t, in Melodee's arena). */
 #include "choir_tables.h"
 
 #define CHR_SING 6u
-#define CHR_LEN 480u
 enum { CT_GREG, CT_NUNS, CT_CATH, NCT };
 static const char *const N_CH_TYPE[NCT] = {"GREGORN", "NUNS", "CATHEDRL"};
 static const struct {
@@ -33,10 +33,18 @@ static const struct {
 };
 static const uint32_t CHR_VIB_INC[CHR_SING] = {16517421u, 17764019u, 15582473u, 18387318u, 14958174u, 17140708u};   /*
                                                          * a control block's: 5.3 .. 5.9 Hz (2^32 x 32 / 44100 a Hz) */
-static const uint16_t CHR_OFF[4] = {0, 256, 384, 448};  /* a cycle's sizes in ch_t: 256, 128, 64, 32 */
+static const uint16_t CHR_OFF[4] = {0, 0, 128, 192};     /* a cycle's sizes 128, 64, 32 in ch_t1 (256: ch_t0) */
 static const uint16_t CHR_G[CHR_SING + 1u] = {0, 0, 23170, 18919, 16384, 14654, 13377};   /* 1 / sqrt(n), Q15 */
 
-static int8_t ch_t[2][3][2][5][CHR_LEN] __attribute__((section(".pool")));
+/* the cycles in RAM: the largest size (256: 64 harmonics) only for the men's lower note (C3: the low notes that need
+ * it; 32 harmonics reach 5.9 kHz from F#3 up, the women's 8.4 kHz from C4), the three smaller of every cycle (the pool
+ * is the audio arena's: 17 KB instead of 29) */
+static int8_t ch_t0[3][5][256] __attribute__((section(".pool")));
+static int8_t ch_t1[2][3][2][5][224] __attribute__((section(".pool")));
+static inline const int8_t *ch_cyc(uint32_t w, uint32_t sg, uint32_t z, int32_t vw, uint32_t lv)
+{
+    return lv ? ch_t1[w][sg][z][vw] + CHR_OFF[lv] : ch_t0[sg][vw];
+}
 static uint8_t ch_ready;
 typedef struct {
     uint32_t ph[CHR_SING], vp[CHR_SING], cp[CHR_SING];   /* each singer's phase, its vibrato's, its sway's */
@@ -62,10 +70,11 @@ static void ch_tables_init(void)
             for (z = 0; z < 2u; z++)
                 for (vw = 0; vw < 5u; vw++) {
                     const uint8_t *mc = CH_MAG[w][sg][z][vw], *pc = CH_PH[w][sg][z];
-                    int8_t *y = ch_t[w][sg][z][vw];
+                    int8_t *y0 = w || z ? 0 : ch_t0[sg][vw], *y1 = ch_t1[w][sg][z][vw];
                     for (k = 0; k < 64u; k++)
                         amp[k] = mc[k] ? CH_MAGMAX * fm_exp2f(((float)mc[k] - 255.0f) / 16.0f) / 32768.0f : 0.0f;
-                    for (lv = 0; lv < 4u; lv++) {
+                    for (lv = y0 ? 0u : 1u; lv < 4u; lv++) {
+                        int8_t *y = lv ? y1 + CHR_OFF[lv] : y0;
                         uint32_t sz = 256u >> lv, nh = sz / 4u;
                         for (i = 0; i < sz; i++) {
                             float a = 0.0f;
@@ -73,7 +82,7 @@ static void ch_tables_init(void)
                                 uint32_t ph = (uint32_t)(((uint64_t)(k + 1u) * i << 32) / sz) + ((uint32_t)pc[k] << 24);
                                 a += amp[k] * (float)sine_i(ph + 0x40000000u);
                             }
-                            y[CHR_OFF[lv] + i] = (int8_t)clamp((int32_t)(a + (a >= 0.0f ? 0.5f : -0.5f)), -127, 127);
+                            y[i] = (int8_t)clamp((int32_t)(a + (a >= 0.0f ? 0.5f : -0.5f)), -127, 127);
                         }
                     }
                 }
@@ -130,7 +139,7 @@ static void ch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
     for (k = 0; k < ns; k++) {
         uint32_t w = CHR_TYPE[ty].women >> k & 1u, rv = noise32(&c->nst), lv, b, up = CHR_TYPE[ty].oct >> k & 1u;
         int32_t pk = pitch + (up ? 192 : 0), z = pk >= (w ? 66 * 16 : 54 * 16), d;
-        const int8_t *cy = ch_t[w][k % 3u][z][0];
+        uint32_t lv0 = w || z ? 1u : 0u;                /* (the largest size: the men's lower note's alone) */
         if (!(rv & 511u)) c->dt[k] = (((int32_t)(rv >> 16 & 255u) - 128) * CHR_TYPE[ty].drift * 2 * drk) >> 6;
         c->dr[k] += (c->dt[k] - c->dr[k]) >> 8;
         c->vp[k] += CHR_VIB_INC[k];
@@ -139,13 +148,13 @@ static void ch_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vm
             ((((sine_i(c->vp[k]) * CHR_TYPE[ty].vib) >> 7) * vibk) >> 6);   /* (cents x 256) */
         b = up ? m->inc << 1 : m->inc;
         sg[k].inc = b + (uint32_t)(int32_t)(((int64_t)b * (d * 38)) >> 24);   /* (2^(c / 1200) ~ 1 + c x 0.000578) */
-        for (lv = 0; lv < 3u && (b >> 20) * (64u >> lv) > 1858u; lv++)   /* (its harmonics under ~20 kHz) */
+        for (lv = lv0; lv < 3u && (b >> 20) * (64u >> lv) > 1858u; lv++)   /* (its harmonics under ~20 kHz) */
             ;
         if (lv < c->lv[k] && c->lv[k] < 4u && ((b + (b >> 5)) >> 20) * (64u >> lv) > 1858u)
             lv = c->lv[k];                              /* (the larger cycle only once clearly under its edge) */
         c->lv[k] = (uint8_t)lv;
-        sg[k].t0 = cy + vi * (int32_t)CHR_LEN + CHR_OFF[lv];
-        sg[k].t1 = mf ? cy + (vi + 1) * (int32_t)CHR_LEN + CHR_OFF[lv] : sg[k].t0;
+        sg[k].t0 = ch_cyc(w, k % 3u, (uint32_t)z, vi, lv);
+        sg[k].t1 = mf ? ch_cyc(w, k % 3u, (uint32_t)z, vi + 1, lv) : sg[k].t0;
         sg[k].sh = 24u + lv, sg[k].sf = 16u + lv, sg[k].mk = (256u >> lv) - 1u, sg[k].ph = c->ph[k];
     }
     for (i = 0; i < n; i++) {

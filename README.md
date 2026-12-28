@@ -1,7 +1,8 @@
 # Libeccio
 
-Custom firmware for the M-VAVE FM-1, built to play along with a Teenage Engineering K.O. II and a KeyStep Pro: a few
-curated synth engines with Minimoog-style knobs, and one MIDI channel per sound.
+Custom firmware for the M-VAVE FM-1, built to play along with a Teenage Engineering K.O. II and a KeyStep Pro:
+Melodee's interface as it is, with the sounds of GR!MM and Caravel (and a few of its own) added, and one MIDI channel
+per sound.
 
 Libeccio is a fork of [Melodee](https://github.com/keremimo/melodee) by Kerem Kilic (Ellic Studio), itself based on
 [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita / Hügelton Instruments. It is not affiliated with or
@@ -27,17 +28,21 @@ test suite; CPU load on the FM-1 is not measured yet. Keep a backup and the offi
 | **PULSAR** | Big driven drums after SOMA's Pulsar-23, a full kit on the keys (GM map, the first C is the kick): kick and deep kick, snare, second snare, rimshot, clap, closed / pedal / open hats, cymbals, six toms (and congas), cowbell and bells; DROP, a tunable snare, TONE (808 squares to ring-mod to lo-fi digital noise), per-voice grit, a glued bus, SUST for drones, SHAOS for per-hit chaos, SIZE from muffled to thunder; the four decays on the ENV page (kick, snare, metal, toms) | new (original DSP) |
 
 They come first in the sound browser; Melodee's PROPHET, FM6, CZ-1, SID and DRUM follow. The four tracks start as MOOG,
-SEM, HADES and PULSAR.
+SEM, HADES and PULSAR. FM6 also has GR!MM's four FM patches and its twelve FM sounds (FROZEN HALL .. SPIDER PLUCK)
+after INIT VOICE; VOICE has GR!MM's sung voices, CHOIR its choirs and VA its saws: 30 of GR!MM's 44 factory sounds.
 
-**Library.** The sound browser opens on the LIBRARY: 64 curated sounds from every engine, eight of each kind (Choir,
-Bass, Keys, Pads, Leads, Plucks, Drums, FX), the kind shown at the top as you turn. A MIDI program change 0..63 on a
-track's channel loads that LIBRARY sound into it (the K.O. II's or the KeyStep's program buttons). KNOB 1 still
-steps to ALL, favourites, RECENT and the categories.
+**Interface: Melodee's own.** HOME, the knobs, the browser and the menus are Melodee's as they were (its README:
+docs/MELODEE_README.md). Libeccio's own home screen and macros (below) are still in the code, off: a build with
+`-DLIBECCIO_UI=1` brings them back.
+
+**Library.** In the sound browser's LIST (KNOB 1: ALL, favourites, RECENT, the categories) there is also LIBRARY: 64
+curated sounds from every engine, eight of each kind (Choir, Bass, Keys, Pads, Leads, Plucks, Drums, FX). A MIDI program
+change 0..63 on a track's channel loads that LIBRARY sound into it (the K.O. II's or the KeyStep's program buttons).
 
 **Pattern shape.** On the PATTERN page, OCT+ held opens its sheet: Shift (KNOB 1 moves every note a step later or
 earlier, the end wrapping round to the start), Trim start, Trim end and Add step.
 
-**Home screen: four parts, four macros.** The part you are playing on top: its number and colour, its sound, the
+**Libeccio's home screen (off: `LIBECCIO_UI=1`).** Four parts, four macros. The part you are playing on top: its number and colour, its sound, the
 kind of sound and its engine, and EDIT or its MIDI channel. ALGORITHM picks the part (1..4); **SELECT turns the
 Library**, the sound changing as the knob rests, no confirming. The four knobs are the **macros**, the same four on
 every sound, each moving several things at once: **TONE** (the filter), **BITE** (resonance and drive), **SHAPE**
@@ -63,10 +68,8 @@ from it). Put a MASSIVE after it for GR!MM's grain-into-SPACE.
 measured on the host (tools/measure_levels.py, tools/gen_level_trim.py: level_trim.h), at most 12 dB either way and
 never into clipping. Switching sounds or channels no longer jumps in volume; the kits sit 2 dB above the synths.
 
-**Knobs.** A little turn, a lot: every knob crosses its whole range in about 24 detents (one turn), at the same
-speed however fast it turns, and the engines glide between the steps. MENU > KNOB ACCEL OFF: one step a detent, for
-fine placing. Each engine's own parameters (cutoff, resonance, KEYS's EG and voicing, VOICE's vowel, ...) stay on
-its EDIT pages.
+**Knobs.** Melodee's own feel (its acceleration; MENU > KNOB ACCEL OFF: one step a detent). With `LIBECCIO_UI=1`
+every knob instead crosses its whole range in about 24 detents. The engines glide between the steps either way.
 
 **MIDI slots.** The selected track is the sound you are working on. Hold **SCL** and:
 
